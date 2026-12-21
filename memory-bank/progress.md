@@ -1,8 +1,8 @@
 # Progress — HealthCore Digital
 
-> **Last updated:** 2026-12-18
+> **Last updated:** 2026-12-21
 
-> **This update:** Milestone 5 — Inventory Backoffice frontend implementation completed. Built 4 authenticated, API-backed inventory views (products, inbound delivery, outbound consumption with live stock check, movement history) with reusable components (StockIndicator, AlertBanner, ProductPicker). Added `/inventory-api/` proxy to `next.config.js`, created `types/inventory.ts`, `lib/inventory.ts` API client, and inventory sub-navigation layout. Fixed minor indentation in `next.config.js`. Next.js 14.2.35 production build passes with zero errors.
+> **This update:** Centralized Incident Manager milestone completed. Built 5 REST API endpoints (create, list with filters, get-by-id, status lifecycle with transitions, summary aggregation), shared Pydantic models and validators, a CSV seed script, 27 dedicated tests (all passing), and 3 backoffice UI pages (Incident List with filters, Register Incident form, Summary dashboard). All existing 63 API tests and branch/tracking cleanup also completed.
 > This is a living log of what has been implemented, what is in flight, and sensible next steps.
 
 ---
