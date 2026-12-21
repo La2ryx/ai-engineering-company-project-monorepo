@@ -2,7 +2,7 @@
 
 > **Last updated:** 2026-12-21
 
-> **This update:** Centralized Incident Manager milestone completed. Built 5 REST API endpoints (create, list with filters, get-by-id, status lifecycle with transitions, summary aggregation), shared Pydantic models and validators, a CSV seed script, 27 dedicated tests (all passing), and 3 backoffice UI pages (Incident List with filters, Register Incident form, Summary dashboard). All existing 63 API tests and branch/tracking cleanup also completed.
+> **This update:** Added `lint` script and ESLint configuration to backoffice. Created `.eslintrc.json` with `next/core-web-vitals` config; pinned TypeScript to 5.9.3 for typescript-eslint compatibility; switched from `next lint` (broken on Node.js 24) to `eslint` directly. ESLint passes with 0 errors, 0 warnings. Build verified clean (22 pages). Committed, PR #11 created and merged to `main`.
 > This is a living log of what has been implemented, what is in flight, and sensible next steps.
 
 ---
@@ -254,6 +254,18 @@
 - [x] **Incident API `.env`** — Created `.env` at `services/api/.env` with 8 env vars using `HC_INCIDENT_` prefix; `IDENTITY_SERVICE_TOKEN` matches Supplier API's token
 - [x] **All tests still pass** — 243 Supplier API tests, 36 Incident API tests, all green
 - [x] **Settings verification** — Both APIs correctly load all values from their `.env` files
+
+---
+
+### 🧹 Lint Script & ESLint Configuration for Backoffice (2026-12-21)
+
+- [x] **`.eslintrc.json` created** (`uis/backoffice/.eslintrc.json`) — Configured with `next/core-web-vitals` rule set for code quality enforcement
+- [x] **`lint` script added** (`uis/backoffice/package.json`) — Uses `eslint` directly instead of `next lint` due to Node.js 24 incompatibility in Next.js 14's `require-hook.js`
+- [x] **TypeScript pinned to `5.9.3`** — Version 7.x (auto-installed by pnpm) is incompatible with typescript-eslint; pinned to latest 5.x for compatibility
+- [x] **ESLint verified** — `npm run lint` passes with **0 errors, 0 warnings** across all 22 app pages
+- [x] **Build verified** — `npm run build` clean (22 pages, zero warnings)
+- [x] **Cleaned up** — Removed accidentally created `pnpm-lock.yaml` (artifact from `next lint` auto-setup)
+- [x] **Published** — Commit `8e2a4d8` on `feature/company-monorepo-containerization`, PR #11 created and merged to `main`
 
 ### 🗄️ Local PostgreSQL + Supabase Dual Setup (2026-12-18)
 
