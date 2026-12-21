@@ -25,7 +25,7 @@ class Settings(BaseSettings):
     identity_api_url: str = "http://localhost:8002"
     identity_service_token: str = ""
 
-    model_config = {"env_prefix": "HC_INCIDENT_", "env_file": ".env"}
+    model_config = {"env_prefix": "HC_INCIDENT_", "env_file": ".env", "extra": "ignore"}
 
 
 settings = Settings()

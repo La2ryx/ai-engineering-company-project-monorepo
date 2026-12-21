@@ -2,7 +2,7 @@
 
 > **Last updated:** 2026-12-21
 
-> **This update:** Added `lint` script and ESLint configuration to backoffice. Created `.eslintrc.json` with `next/core-web-vitals` config; pinned TypeScript to 5.9.3 for typescript-eslint compatibility; switched from `next lint` (broken on Node.js 24) to `eslint` directly. ESLint passes with 0 errors, 0 warnings. Build verified clean (22 pages). Committed, PR #11 created and merged to `main`.
+> **This update:** Implemented full Docker containerization of the monorepo following the reference architecture. Created `uis/Dockerfile`, `uis/start.sh`, `uis/.dockerignore`, `services/Dockerfile`, `services/start.sh`, `services/.dockerignore`, `docker-compose.yml` at repo root, and `.env` for inter-service URL configuration. Both Next.js apps (public-website on :3001, backoffice on :3000) run in a single UI container; both FastAPI apps (incident API on :8001, supplier-directory API on :8002) run in a single services container. Named bridge network `monorepo-dev` with service discovery via compose service names. Hot reload enabled via bind mounts. No existing code modified.
 > This is a living log of what has been implemented, what is in flight, and sensible next steps.
 
 ---
@@ -362,3 +362,19 @@ pg_ctl -D /tmp/pgdata -l /tmp/pg.log -o "-k /tmp/postgresql" start
 | 2026-12-16 | Added `*.tsbuildinfo` to `.gitignore` and removed tracked files                           | Prevents accidental commits of ephemeral TypeScript build artifacts across all UI projects.                                                                                                                                                                          |
 | 2026-12-16 | Fixed missing `err_*` translation keys in `js/translations.json`                          | Contact form validation errors displayed raw key names instead of user-facing messages because the 7 error keys used by `app.js` were never added to the translation dictionary.                                                                                     |
 | 2026-12-18 | Milestone 5 — Inventory Backoffice frontend completed on `feature/auth-relocation` branch | Four authenticated inventory views with stock validation, live stock checks, reusable UI components, and zero-error Next.js production build. Not yet committed.                                                                                                      |
+
+---
+
+### 🐳 Monorepo Containerization — Docker Dev Environment (`feature/company-monorepo-containerization`)
+
+- [x] **`uis/Dockerfile`** — Single UI image (node:22-alpine) serving both Next.js apps; npm ci in each app directory; exposes ports 3000 and 3001
+- [x] **`uis/start.sh`** — Starts `public-website` on port 3001 and `backoffice` on port 3000 in background with `wait`
+- [x] **`uis/.dockerignore`** — Excludes node_modules, .next, out, .env*, *.log
+- [x] **`services/Dockerfile`** — Single backend image (python:3.13-slim) with uv; installs requirements for both api/ and supplier-directory-api/; exposes ports 8001 and 8002
+- [x] **`services/start.sh`** — Starts incident API on port 8001 and supplier-directory API on port 8002 via uvicorn --reload
+- [x] **`services/.dockerignore`** — Excludes __pycache__, .env*, tests/, .venv*
+- [x] **`docker-compose.yml`** (repo root) — Orchestrates `uis` and `services` with bind mounts for hot reload, named network `monorepo-dev`, and env_file reference to root `.env`
+- [x] **`.env`** (repo root) — Inter-service URLs use Docker service names (`http://services:8001`, `http://services:8002`); already gitignored
+- [x] **No existing code modified** — All 8 files are new additions; zero changes to any source, config, or test files
+
+| 2026-12-21 | Implemented full Docker containerization following reference architecture | Created 8 new files (2 Dockerfiles, 2 start.sh, 2 .dockerignore, docker-compose.yml, .env). Single UI image for both Next.js apps, single services image for both FastAPI apps. Named bridge network with service discovery via compose service names. Hot reload via bind mounts. No source code touched. |

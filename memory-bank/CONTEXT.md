@@ -2,6 +2,8 @@
 
 Use the [canonical HealthCore Web Fundamentals context](https://github.com/4GeeksAcademy/ai-engineering-syllabus/blob/main/content/contexts/01-web-fundamentals/CONTEXT-healthcore.en.md) as the authority for this milestone. A local summary is maintained in [`CONTEXT-healthcore-milestone1.md`](../CONTEXT-healthcore-milestone1.md).
 
+> **Containerization:** This monorepo is fully Dockerized for local development. See [`techContext.md`](./techContext.md) for the container architecture and `docker compose up` instructions.
+
 ## Core target
 
 Bilingual (English/Spanish) patient-facing public website with a landing page and a structured patient enquiry form. The form collects information for front-desk follow-up; it is not an appointment booking system and must not transmit or store submitted data in this demo.

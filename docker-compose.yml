@@ -1,0 +1,24 @@
+services:
+  uis:
+    build: ./uis
+    ports:
+      - "3000:3000"
+      - "3001:3001"
+    volumes:
+      - ./uis:/uis
+    env_file: .env
+    networks: [monorepo-dev]
+
+  services:
+    build: ./services
+    ports:
+      - "8001:8001"
+      - "8002:8002"
+    volumes:
+      - ./services:/app
+    env_file: .env
+    networks: [monorepo-dev]
+
+networks:
+  monorepo-dev:
+    name: monorepo-dev
