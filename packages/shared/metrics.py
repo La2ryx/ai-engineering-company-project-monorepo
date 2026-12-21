@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from packages.shared.models import (
-    SCORE_LABELS,
     AnalysisMetrics,
     IncidentRecord,
     InvalidReason,

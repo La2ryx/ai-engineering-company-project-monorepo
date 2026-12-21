@@ -10,9 +10,12 @@ Usage:
 
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 
 from fastapi import FastAPI, Request
+
+logger = logging.getLogger(__name__)
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 
@@ -38,18 +41,18 @@ async def lifespan(_app: FastAPI):
         raise RuntimeError(
             "JWT_SECRET_KEY must be configured with at least 32 characters")
     if not settings.password_reset_secret:
-        print("⚠ PASSWORD_RESET_SECRET is not set — password reset flow will be disabled")
+        logger.warning("PASSWORD_RESET_SECRET is not set — password reset flow will be disabled")
     bootstrap_admin(settings.bootstrap_admin_email,
                     settings.bootstrap_admin_password)
     clean_expired_tokens()
     if settings.database_url:
         try:
             create_inventory_tables()
-            print("✓ Inventory tables created in Supabase PostgreSQL")
+            logger.info("Inventory tables created in PostgreSQL")
         except Exception as exc:
-            print(f"⚠ Could not create inventory tables: {exc}")
+            logger.warning("Could not create inventory tables: %s", exc)
     else:
-        print("⚠ DATABASE_URL not set — inventory features will be unavailable")
+        logger.warning("DATABASE_URL not set — inventory features will be unavailable")
     yield
 
 

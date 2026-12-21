@@ -12,7 +12,6 @@ Stock is computed as SUM(inbound) - SUM(outbound); there is no editable
 
 from datetime import datetime, timezone
 from decimal import Decimal
-from typing import List, Optional
 
 from sqlmodel import Field, Relationship, SQLModel
 
@@ -25,7 +24,7 @@ class MedicalSupply(SQLModel, table=True):
 
     __tablename__ = "medical_supplies"  # type: ignore[arg-type]
 
-    id: Optional[int] = Field(default=None, primary_key=True)
+    id: int | None = Field(default=None, primary_key=True)
     name: str = Field(min_length=1, max_length=255)
     sku: str = Field(min_length=1, max_length=100, unique=True, index=True)
     description: str = Field(default="", max_length=1000)
@@ -71,7 +70,7 @@ class InboundShipment(SQLModel, table=True):
 
     __tablename__ = "inbound_shipments"  # type: ignore[arg-type]
 
-    id: Optional[int] = Field(default=None, primary_key=True)
+    id: int | None = Field(default=None, primary_key=True)
     medical_supply_id: int = Field(
         foreign_key="medical_supplies.id", index=True, ondelete="CASCADE"
     )
@@ -98,7 +97,7 @@ class OutboundShipment(SQLModel, table=True):
 
     __tablename__ = "outbound_shipments"  # type: ignore[arg-type]
 
-    id: Optional[int] = Field(default=None, primary_key=True)
+    id: int | None = Field(default=None, primary_key=True)
     medical_supply_id: int = Field(
         foreign_key="medical_supplies.id", index=True, ondelete="CASCADE"
     )

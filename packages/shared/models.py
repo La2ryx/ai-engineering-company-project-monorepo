@@ -1,15 +1,136 @@
-"""Pydantic models for incident records and analysis results."""
+"""Pydantic models for incident records, analysis results, and incident management."""
 
 from __future__ import annotations
 
 import enum
 import re
-from typing import Any
 
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, Field
 
 
-# ── Constants ───────────────────────────────────────────────
+# ═══════════════════════════════════════════════════════════════
+# Centralized Incident Manager — Constants
+# ═══════════════════════════════════════════════════════════════
+
+# Incident categories derived from HealthCore BRIEFING (operational domains)
+VALID_INCIDENT_CATEGORIES = frozenset({
+    "APPOINTMENT",
+    "BILLING",
+    "CLINICAL_CARE",
+    "ACCESSIBILITY",
+    "ADMINISTRATIVE",
+    "IT_SYSTEMS",
+    "COMPLIANCE",
+    "WORKFORCE",
+})
+
+INCIDENT_CATEGORY_LABELS: dict[str, str] = {
+    "APPOINTMENT": "Appointment",
+    "BILLING": "Billing",
+    "CLINICAL_CARE": "Clinical Care",
+    "ACCESSIBILITY": "Accessibility",
+    "ADMINISTRATIVE": "Administrative",
+    "IT_SYSTEMS": "IT Systems",
+    "COMPLIANCE": "Compliance",
+    "WORKFORCE": "Workforce",
+}
+
+VALID_INCIDENT_STATUSES = frozenset({"open", "in_progress", "resolved", "discarded"})
+
+INCIDENT_STATUS_LABELS: dict[str, str] = {
+    "open": "Open",
+    "in_progress": "In Progress",
+    "resolved": "Resolved",
+    "discarded": "Discarded",
+}
+
+VALID_ORIGINS = frozenset({"customer", "branch", "internal"})
+
+ORIGIN_LABELS: dict[str, str] = {
+    "customer": "Customer",
+    "branch": "Branch",
+    "internal": "Internal",
+}
+
+# Branches derived from HealthCore clinic locations + central
+VALID_BRANCHES = frozenset({
+    "us-tx-austin-central",
+    "us-tx-austin-north",
+    "us-tx-houston",
+    "us-fl-miami",
+    "us-fl-orlando",
+    "us-fl-tampa",
+    "us-ga-atlanta-midtown",
+    "us-ga-atlanta-buckhead",
+    "us-ga-savannah",
+    "uk-lon-canary-wharf",
+    "uk-lon-kensington",
+    "uk-man-manchester",
+    "central",
+})
+
+BRANCH_LABELS: dict[str, str] = {
+    "us-tx-austin-central": "Austin Central (TX)",
+    "us-tx-austin-north": "Austin North (TX)",
+    "us-tx-houston": "Houston (TX)",
+    "us-fl-miami": "Miami (FL)",
+    "us-fl-orlando": "Orlando (FL)",
+    "us-fl-tampa": "Tampa (FL)",
+    "us-ga-atlanta-midtown": "Atlanta Midtown (GA)",
+    "us-ga-atlanta-buckhead": "Atlanta Buckhead (GA)",
+    "us-ga-savannah": "Savannah (GA)",
+    "uk-lon-canary-wharf": "London Canary Wharf",
+    "uk-lon-kensington": "London Kensington",
+    "uk-man-manchester": "Manchester",
+    "central": "Central Office",
+}
+
+# CSV → Incident model field mapping (from the analyzer CSV to the manager model)
+CSV_TO_MODEL_MAP: dict[str, str] = {
+    "incident_id": "id",
+    "description": "title",       # description becomes title
+    "category": "category",
+    "status": "status",
+    "date": "created_at",         # date becomes created_at
+    "clinic_id": "branch",        # clinic_id becomes branch (mapped via CLINIC_TO_BRANCH)
+}
+
+# Map analyzer clinic codes to branch slugs
+CLINIC_TO_BRANCH: dict[str, str] = {
+    "US-TX-01": "us-tx-austin-central",
+    "US-TX-02": "us-tx-austin-north",
+    "US-TX-03": "us-tx-houston",
+    "US-FL-01": "us-fl-miami",
+    "US-FL-02": "us-fl-orlando",
+    "US-FL-03": "us-fl-tampa",
+    "US-GA-01": "us-ga-atlanta-midtown",
+    "US-GA-02": "us-ga-atlanta-buckhead",
+    "US-GA-03": "us-ga-savannah",
+    "UK-LON-01": "uk-lon-canary-wharf",
+    "UK-LON-02": "uk-lon-kensington",
+    "UK-MAN-01": "uk-man-manchester",
+}
+
+# Map analyzer statuses to manager statuses
+STATUS_MAP: dict[str, str] = {
+    "OPEN": "open",
+    "CLOSED": "resolved",
+    "DISCARDED": "discarded",
+}
+
+# Map analyzer categories to manager categories (same set, plus extras for new registrations)
+CATEGORY_MAP: dict[str, str] = {
+    "APPOINTMENT": "APPOINTMENT",
+    "BILLING": "BILLING",
+    "CLINICAL_CARE": "CLINICAL_CARE",
+    "ACCESSIBILITY": "ACCESSIBILITY",
+    "ADMINISTRATIVE": "ADMINISTRATIVE",
+}
+
+
+# ═══════════════════════════════════════════════════════════════
+# Incident Analyzer — Constants (existing)
+# ═══════════════════════════════════════════════════════════════
 
 VALID_CLINICS: dict[str, str] = {
     "US-TX-01": "US",
@@ -52,7 +173,64 @@ SCORE_LABELS = {
 _DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
-# ── Validation error types ──────────────────────────────────
+# ═══════════════════════════════════════════════════════════════
+# Centralized Incident Manager — Incident Model
+# ═══════════════════════════════════════════════════════════════
+
+
+class Incident(BaseModel):
+    """A managed incident in the Centralized Incident Manager."""
+
+    id: str
+    title: str
+    description: str
+    category: str
+    status: str = "open"
+    origin: str
+    branch: str
+    created_at: str
+    updated_at: str
+
+    model_config = {"extra": "forbid"}
+
+
+class IncidentCreate(BaseModel):
+    """Payload for creating a new incident."""
+
+    title: str = Field(..., min_length=1, description="Title of the incident")
+    description: str = Field(..., min_length=1, description="Detailed description")
+    category: str = Field(..., description=f"Must be one of: {', '.join(sorted(VALID_INCIDENT_CATEGORIES))}")
+    origin: str = Field(..., description=f"Must be one of: {', '.join(sorted(VALID_ORIGINS))}")
+    branch: str = Field(..., description=f"Must be one of: {', '.join(sorted(VALID_BRANCHES))}")
+
+    model_config = {"extra": "forbid"}
+
+
+class IncidentStatusUpdate(BaseModel):
+    """Payload for updating incident status (lifecycle transitions only)."""
+
+    status: str = Field(..., description=f"New status. Lifecycle: open → in_progress|discarded; in_progress → resolved|discarded")
+
+
+class SummaryResponse(BaseModel):
+    """Aggregated incident summary."""
+
+    by_status: dict[str, int] = Field(default_factory=lambda: {"open": 0, "in_progress": 0, "resolved": 0, "discarded": 0})
+    by_category: dict[str, int] = Field(default_factory=dict)
+    by_origin: dict[str, int] = Field(default_factory=lambda: {"customer": 0, "branch": 0, "internal": 0})
+    by_branch: dict[str, int] = Field(default_factory=dict)
+
+
+class IncidentError(BaseModel):
+    """Validation error response body."""
+
+    field: str
+    message: str
+
+
+# ═══════════════════════════════════════════════════════════════
+# Incident Analyzer — Validation error types (existing)
+# ═══════════════════════════════════════════════════════════════
 
 
 class InvalidReason(str, enum.Enum):

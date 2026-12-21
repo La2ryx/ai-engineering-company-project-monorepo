@@ -23,6 +23,7 @@ from fastapi.responses import JSONResponse
 
 from src.common.settings import settings
 from src.incidents.router import router as incidents_router
+from src.incidents.manager import router as incidents_manager_router
 
 logger = logging.getLogger(__name__)
 
@@ -31,7 +32,7 @@ logger = logging.getLogger(__name__)
 app = FastAPI(
     title=settings.app_name,
     version=settings.app_version,
-    description="API for uploading and analyzing HealthCare incident CSV files.",
+    description="HealthCore centralized API — incident analysis and incident management.",
 )
 
 # ── Middleware ───────────────────────────────────────────────
@@ -47,6 +48,7 @@ app.add_middleware(
 # ── Routers ─────────────────────────────────────────────────
 
 app.include_router(incidents_router)
+app.include_router(incidents_manager_router)
 
 
 # ── Error handlers ──────────────────────────────────────────
@@ -60,6 +62,9 @@ async def global_exception_handler(request: Request, exc: Exception) -> JSONResp
         status_code=500,
         content={"detail": "Internal server error"},
     )
+
+
+
 
 
 # ── Root health-check ───────────────────────────────────────

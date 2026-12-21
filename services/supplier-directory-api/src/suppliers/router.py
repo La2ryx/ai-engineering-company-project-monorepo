@@ -19,7 +19,6 @@ from typing import Any
 from src.auth.security import get_current_user, require_admin
 
 from src.common.exceptions import NotFoundError, ValidationError
-from src.auth.security import get_current_user
 from src.common.settings import settings
 from src.suppliers.schemas import (
     SupplierCreate,

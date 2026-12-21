@@ -11,7 +11,6 @@ Attributes:
 """
 
 from __future__ import annotations
-from typing import List
 
 from pydantic_settings import BaseSettings
 
@@ -19,7 +18,7 @@ from pydantic_settings import BaseSettings
 class Settings(BaseSettings):
     app_name: str = "HealthCore Incident Analyzer"
     app_version: str = "1.0.0"
-    cors_origins: List[str] = ["*"]
+    cors_origins: list[str] = ["*"]
     host: str = "0.0.0.0"
     port: int = 8001
     log_level: str = "info"

@@ -12,7 +12,7 @@ from decimal import Decimal
 from typing import Any
 
 from fastapi import HTTPException, status
-from sqlmodel import Session, func, select, text
+from sqlmodel import Session, func, select
 
 from src.inventory.models import InboundShipment, MedicalSupply, OutboundShipment
 from src.inventory.schemas import (

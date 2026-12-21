@@ -7,7 +7,6 @@ Thread-safe and durable — survives application restarts.
 
 from __future__ import annotations
 
-import threading
 import os
 import threading
 from pathlib import Path

@@ -1,8 +1,11 @@
 """Per-record validation against HealthCore BRIEFING rules.
 
-Every function returns a list of ``InvalidReason`` values.
+Two validators:
+1. ``validate_record`` — for the Incident Analyzer (CSV → metrics)
+2. ``validate_incident`` — for the Centralized Incident Manager (CRUD)
+
+Every function returns a list of string error messages.
 An empty list means the record is valid.
-Patient IDs are never included in error output (PHI compliance).
 """
 
 from __future__ import annotations
@@ -19,9 +22,73 @@ from packages.shared.models import (
     _DATE_RE,
     IncidentRecord,
     InvalidReason,
+    # Centralized Incident Manager models
+    VALID_INCIDENT_CATEGORIES,
+    VALID_INCIDENT_STATUSES,
+    VALID_ORIGINS,
+    VALID_BRANCHES,
+    IncidentCreate,
+    IncidentStatusUpdate,
 )
 
 _PATIENT_ID_RE = re.compile(r"^PAT-\d{6}$")
+
+# ── Valid lifecycle transitions ─────────────────────────────
+
+INCIDENT_LIFECYCLE: dict[str, frozenset[str]] = {
+    "open": frozenset({"in_progress", "discarded"}),
+    "in_progress": frozenset({"resolved", "discarded"}),
+    "resolved": frozenset(),   # final
+    "discarded": frozenset(),  # final
+}
+
+
+def validate_incident_create(payload: IncidentCreate) -> list[str]:
+    """Validate a new incident creation payload.
+
+    Returns a list of error messages (empty = valid).
+    """
+    errors: list[str] = []
+
+    if not payload.title.strip():
+        errors.append("Title is required.")
+
+    if not payload.description.strip():
+        errors.append("Description is required.")
+
+    if payload.category not in VALID_INCIDENT_CATEGORIES:
+        valid = ", ".join(sorted(VALID_INCIDENT_CATEGORIES))
+        errors.append(f"Invalid category. Must be one of: {valid}")
+
+    if payload.origin not in VALID_ORIGINS:
+        valid = ", ".join(sorted(VALID_ORIGINS))
+        errors.append(f"Invalid origin. Must be one of: {valid}")
+
+    if payload.branch not in VALID_BRANCHES:
+        valid = ", ".join(sorted(VALID_BRANCHES))
+        errors.append(f"Invalid branch. Must be one of: {valid}")
+
+    return errors
+
+
+def validate_status_transition(current_status: str, new_status: str) -> str | None:
+    """Validate a status transition.
+
+    Returns an error message string if invalid, or None if allowed.
+    """
+    normalized_current = current_status.lower().strip()
+    normalized_new = new_status.lower().strip()
+
+    allowed = INCIDENT_LIFECYCLE.get(normalized_current)
+    if allowed is None:
+        return f"Unknown current status: {current_status}."
+
+    if normalized_new not in allowed:
+        if normalized_current == normalized_new:
+            return f"Incident is already {current_status}."
+        return f"Cannot move from {current_status} to {new_status}."
+
+    return None
 
 
 def validate_record(record: IncidentRecord) -> list[InvalidReason]:

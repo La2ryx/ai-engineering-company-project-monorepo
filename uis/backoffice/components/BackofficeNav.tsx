@@ -6,6 +6,9 @@ import { usePathname } from "next/navigation";
 const sections = [
   { href: "/backoffice", label: "Home" },
   { href: "/incidents", label: "Incident Analyzer" },
+  { href: "/incidents/list", label: "Incident List" },
+  { href: "/incidents/register", label: "Register Incident" },
+  { href: "/incidents/summary", label: "Summary" },
   { href: "/suppliers", label: "Supplier Directory" },
   { href: "/inventory/products", label: "Inventory" },
   { href: "/talent-pipeline-tracker", label: "Talent Pipeline" },
