@@ -1,0 +1,27 @@
+# ── Local Dev Override ─────────────────────────────────────────
+# Auto-loaded by `docker compose` when present in the repo root.
+# Lets developers customize their local setup without touching
+# the main docker-compose.yml.
+#
+# ⚠️  The base docker-compose.yml already exposes all ports.
+#     This override is a placeholder for local customizations.
+#     Uncomment the blocks below ONLY if you want to override
+#     port mappings for your local environment.
+#
+# Usage: docker compose up     # automatically picks this up
+# To skip: docker compose -f docker-compose.yml up
+# ────────────────────────────────────────────────────────────────
+
+# services:
+#
+#   # ── Override backend ports for local debugging ──────────────
+#   services:
+#     ports:
+#       - "8001:8001"
+#       - "8002:8002"
+#
+#   # ── Override UI ports for local debugging ───────────────────
+#   uis:
+#     ports:
+#       - "3000:3000"
+#       - "3001:3001"

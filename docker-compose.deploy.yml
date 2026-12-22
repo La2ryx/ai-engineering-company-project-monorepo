@@ -1,0 +1,125 @@
+# ── HealthCore Monorepo — Deployment Docker Compose ───────────
+# Standalone compose file for the VPS.
+# Uses pre-built images from Docker Hub (built & pushed by CI).
+# Does NOT build anything — just pulls and runs.
+#
+# Usage: docker compose -f docker-compose.deploy.yml up -d
+#
+# Required secrets (set via .env or environment):
+#   DOCKER_USERNAME         — Docker Hub user
+#   DOCKER_IMAGE_TAG        — tag to deploy (default: latest)
+#   SECRET_KEY              — JWT signing secret
+#   All NEXT_PUBLIC_* vars  — (leave empty for relative path routing)
+
+services:
+
+  # ── UI container ─────────────────────────────────────────────
+  uis:
+    image: ${DOCKER_USERNAME:-healthcore}/healthcore-uis:${DOCKER_IMAGE_TAG:-latest}
+    container_name: healthcore-uis
+    restart: unless-stopped
+    env_file: .env
+    expose:
+      - "3000"
+      - "3001"
+    networks: [monorepo-dev]
+    # Security hardening
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    # Resource limits
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 256M
+    # Log rotation
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ── Backend container ────────────────────────────────────────
+  services:
+    image: ${DOCKER_USERNAME:-healthcore}/healthcore-services:${DOCKER_IMAGE_TAG:-latest}
+    container_name: healthcore-services
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      - PYTHONPATH=/app
+    expose:
+      - "8001"
+      - "8002"
+    networks: [monorepo-dev]
+    # Security hardening
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    # Resource limits
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 256M
+    # Log rotation
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ── Nginx reverse proxy ──────────────────────────────────────
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: healthcore-nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./infra/nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      # ── TLS: Uncomment after running Certbot ───────────────
+      # sudo certbot --nginx -d healthcore.com -d www.healthcore.com -d app.healthcore.com -d api.healthcore.com
+      # Then uncomment and enable TLS blocks inside nginx.conf:
+      # - /etc/letsencrypt:/etc/letsencrypt:ro
+    depends_on:
+      - uis
+      - services
+    networks: [monorepo-dev]
+    # Security hardening
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+      - CHOWN
+      - SETGID
+      - SETUID
+    # Resource limits
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+        reservations:
+          memory: 64M
+    # Log rotation
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  monorepo-dev:
+    name: monorepo-dev
+    driver: bridge

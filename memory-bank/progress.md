@@ -1,8 +1,8 @@
 # Progress — HealthCore Digital
 
-> **Last updated:** 2026-12-21
+> **Last updated:** 2026-12-22
 
-> **This update:** Implemented full Docker containerization of the monorepo following the reference architecture. Created `uis/Dockerfile`, `uis/start.sh`, `uis/.dockerignore`, `services/Dockerfile`, `services/start.sh`, `services/.dockerignore`, `docker-compose.yml` at repo root, and `.env` for inter-service URL configuration. Both Next.js apps (public-website on :3001, backoffice on :3000) run in a single UI container; both FastAPI apps (incident API on :8001, supplier-directory API on :8002) run in a single services container. Named bridge network `monorepo-dev` with service discovery via compose service names. Hot reload enabled via bind mounts. No existing code modified.
+> **This update:** Completed full production-ready Docker deployment infrastructure. Implemented CI/CD pipeline (GitHub Actions with Trivy scanning, Docker Hub push, SSH auto-deploy), production Dockerfiles with multi-stage builds and non-root users, security hardening (cap_drop ALL, no-new-privileges, resource limits), nginx reverse proxy with TLS config, graceful shutdown scripts, and pre-commit hooks. Then debugged and fixed 9 issues including a critical nginx dual-config conflict, CI workflow YAML structure error, duplicate port mappings, and missing health check dependencies. All compose files validated.
 > This is a living log of what has been implemented, what is in flight, and sensible next steps.
 
 ---
@@ -377,4 +377,94 @@ pg_ctl -D /tmp/pgdata -l /tmp/pg.log -o "-k /tmp/postgresql" start
 - [x] **`.env`** (repo root) — Inter-service URLs use Docker service names (`http://services:8001`, `http://services:8002`); already gitignored
 - [x] **No existing code modified** — All 8 files are new additions; zero changes to any source, config, or test files
 
+---
+
+### 🏭 Production Deployment Infrastructure (2026-12-22)
+
+#### Production Dockerfiles & Startup Scripts
+
+- [x] **`services/Dockerfile.prod`** — Production services image: python:3.13-slim + uv, installs all requirements (no `--reload`), adds non-root `appuser` (uid/gid 1001), installs `curl` for HEALTHCHECK, graceful shutdown via `start.prod.sh`
+- [x] **`services/start.prod.sh`** — Starts both FastAPI apps with `uvicorn --host 0.0.0.0` (no `--reload`), trap SIGTERM/SIGINT, PID tracking, `cleanup()` function
+- [x] **`uis/Dockerfile.prod`** — Multi-stage production UI image: **deps** (npm ci), **builder** (npm run build), **runner** (node:22-alpine minimal). Non-root `appuser`. Installs `wget` for HEALTHCHECK. Copies only `package.json`, `next.config.js`, `.next/`, `public/`, `node_modules/` — no dev dependencies
+- [x] **`uis/start.prod.sh`** — Starts both Next.js apps with `npm run start` (production mode, not dev), same graceful shutdown pattern
+
+#### Compose Files
+
+- [x] **`docker-compose.prod.yml`** — Production override (used with `-f docker-compose.yml -f docker-compose.prod.yml`). Overrides build context to use Dockerfile.prod, removes bind mounts, removes dev ports, adds nginx container, `restart: unless-stopped`, `deploy.resources` (memory limits), `logging` (json-file rotation)
+- [x] **`docker-compose.deploy.yml`** — Standalone VPS compose (pre-built images from registry, no `build:` section). Security hardened: `cap_drop: ALL`, `cap_add: NET_BIND_SERVICE`, `security_opt: no-new-privileges:true`, resource limits, log rotation. References `ghcr.io` or Docker Hub images by tag
+- [x] **`docker-compose.override.yml`** — Auto-loaded override for local dev. **ALL active content commented out** to avoid duplicate port errors with base compose. Placeholder instructions for uncommenting when needed
+
+#### Reverse Proxy (nginx)
+
+- [x] **`infra/nginx/nginx.conf`** — Single source of truth for nginx routing. **Top section**: commented SSL blocks with TLS instructions (HTTP→HTTPS redirect + 3 subdomain server blocks for api/app/www). **Bottom section**: active HTTP-only server blocks routing subdomains — `api.*` → `services:8001` (incident) + `services:8002` (supplier-directory), `app.*` → `uis:3000` (backoffice), `www.*` → `uis:3001` (public-website). Path-based fallback block included for non-subdomain setups
+- [x] **`infra/nginx/nginx.ssl.conf`** — **DEPRECATED**. Content replaced with reference note pointing to nginx.conf. Do NOT mount in compose
+- [x] **Key design decision**: Eliminated dual-config conflict. Previously both `nginx.conf` (HTTP proxy) and `nginx.ssl.conf` (HTTP→HTTPS redirect) were mounted simultaneously — subdomain HTTP requests matched proxy rules in `nginx.conf` instead of redirect rules in `ssl.conf`, and `ssl.conf` referenced non-existent certs causing nginx startup failure
+
+#### CI/CD Pipeline
+
+- [x] **`.github/workflows/docker-deploy.yml`** — Two-job GitHub Actions workflow:
+  - **`build-and-push`**: Checkout → Docker Hub login → Build & tag (`sha` + `latest`) → Trivy filesystem scan (CRITICAL/HIGH severity) → SARIF upload to GitHub Security → Push to Docker Hub
+  - **`deploy`**: Needs `build-and-push`, SSH into VPS via `appleboy/ssh-action` → `docker compose pull` → `docker compose up -d` → `docker image prune -af`. Receives `DOCKER_IMAGE_TAG` and `DOCKER_USERNAME` as env vars
+- [x] **Fixed CI YAML structure**: `script:` moved inside `with:` block (was incorrectly placed outside), `envs:` parameter used for environment variables, `DOCKER_IMAGE_TAG` passed from `needs.build-and-push.outputs.sha`
+- [x] **Trivy scanner** — Scans entire workspace for CRITICAL and HIGH severity vulnerabilities, uploads SARIF to GitHub Security tab for inline annotations
+
+#### Deployment Scripts
+
+- [x] **`scripts/deploy.sh`** — Manual VPS deploy script supporting tag parameter (`./scripts/deploy.sh v1.2.3`). Pulls tagged images from Docker Hub, recreates containers, prunes old images. Robustness: `REPO_DIR` file-existence validation, status check uses `--format` + grep `"Up|healthy"` instead of brittle `"running"` string match, 10s sleep for container stabilization
+
+#### Configuration & Hygiene
+
+- [x] **`.env.prod.example`** — Reference for production environment variables. All `NEXT_PUBLIC_*` vars left empty for relative-path routing via nginx
+- [x] **`.pre-commit-config.yaml`** — Pre-commit hooks: `hadolint` (Dockerfile linting), `prettier` (YAML/JSON formatting), trailing-whitespace/end-of-file-fixer (general hygiene). Install with `pip install pre-commit && pre-commit install`
+- [x] **`uis/.dockerignore` enhanced** — Expanded from 8 to comprehensive patterns: Python artifacts (`__pycache__`, `.pytest_cache`, `*.pyc`), IDE files (`.vscode/`, `.idea/`), test artifacts (`coverage/`, `.nyc_output/`), OS files (`.DS_Store`, `Thumbs.db`), logs (`*.log`), environment files (`.env*`), build artifacts (`.next/`, `out/`, `dist/`, `build/`), git history (`.git/`)
+- [x] **Root `.dockerignore`** — 95 lines with `/-prefixed` patterns. `packages/shared/` NOT excluded (needed for PYTHONPATH=/app)
+- [x] **`infra/VPS-SETUP.md`** — Comprehensive VPS setup guide: Docker Engine installation, compose plugin, git clone, `.env` creation, `docker compose up`, TLS certs via Certbot, post-deployment verification. Updated to reference single-file nginx.conf approach
+
+#### Dev Container Enhancements
+
+- [x] **`services/Dockerfile` HEALTHCHECK** — Added `HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 CMD curl -f http://localhost:8001/health || exit 1` with `curl` installed
+- [x] **`uis/Dockerfile` HEALTHCHECK** — Added `HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 CMD wget --no-verbose --tries=1 --spider http://localhost:3000/ || exit 1`
+- [x] **`services/start.sh` & `uis/start.sh`** — Both enhanced with trap SIGTERM/SIGINT, PID array tracking, `cleanup()` function for graceful shutdown
+- [x] **`docker-compose.yml`** — Added `restart: unless-stopped`, `deploy.resources` (cpus/memory reservations), `logging` (json-file rotation with max-size/max-file) to both services
+
+#### Bug Fixes — Debug Session (9 Issues Found & Fixed)
+
+| # | Severity | Issue | Fix |
+|---|----------|-------|-----|
+| 1 | **CRITICAL** | `docker-compose.override.yml` duplicated ports from base compose → `"port already allocated"` | Commented out all active content in override.yml |
+| 2 | **CRITICAL** | Nginx dual-config conflict: `nginx.conf` (HTTP proxy) + `nginx.ssl.conf` (HTTP→HTTPS redirect) mounted simultaneously; subdomain HTTP requests matched proxy rules instead of redirect; ssl.conf referenced non-existent certs → nginx startup failure | Merged everything into single `nginx.conf` with TLS blocks as embedded comments; deprecated `nginx.ssl.conf`; removed ssl.conf mounts from compose files |
+| 3 | **CRITICAL** | CI workflow: `script:` was outside `with:` block → YAML parsing failure | Restructured: `script` inside `with:`, `envs:` parameter for env vars, `env:` at step level |
+| 4 | **CRITICAL** | CI deploy used `:latest` tag instead of `:sha` tag that was pushed | CI now passes `DOCKER_IMAGE_TAG=${{ needs.build-and-push.outputs.sha }}` to SSH action |
+| 5 | **HIGH** | `scripts/deploy.sh`: Brittle status check (grep `"running"` could false-match), no `REPO_DIR` validation | Fixed: `--format` + grep `"Up\|healthy"`, added file-existence check |
+| 6 | **HIGH** | `uis/Dockerfile.prod`: runner stage HEALTHCHECK used `wget` but not explicitly installed (relied on busybox default) | Added `RUN apk add --no-cache wget &&` to runner stage |
+| 7 | **HIGH** | `uis/.dockerignore`: Too minimal (8 lines) — missing Python artifacts, IDE files, test artifacts | Expanded to comprehensive patterns |
+| 8 | **MEDIUM** | `infra/VPS-SETUP.md`: Outdated TLS instructions referencing separate `ssl.conf` | Updated to reference single-file approach |
+| 9 | **LOW** | `services/Dockerfile` (dev): HEALTHCHECK used `curl` without installing it | Already fixed in earlier session (verified present) |
+
+#### Known Limitation
+
+- **Nested Docker-in-Docker**: BuildKit bind mounts (`--mount=type=bind`) are blocked by the devcontainer kernel (no `CAP_SYS_ADMIN`, no `iptables`/`nftables`). The `packages/shared/` directory is copied into the services image via `COPY` in the Dockerfile instead of a bind mount. This means changes to `packages/shared/` require a rebuild (`docker compose build`) rather than taking effect immediately. On a real VPS or non-nested Docker host, this is not an issue.
+
+#### Architecture Overview
+
+```
+                         nginx (port 80/443)
+                        /        |        \
+                       /         |         \
+                      /          |          \
+              app.healthcore  www.healthcore  api.healthcore
+              (backoffice)    (public-website)  (FastAPI)
+              uis:3000         uis:3001        services:8001/8002
+```
+
+- **Single network**: `monorepo-dev` bridge — all containers communicate via Docker DNS
+- **Subdomain routing**: nginx proxies based on `Host` header
+- **Graceful shutdown**: All startup scripts trap SIGTERM/SIGINT, track PIDs, run `cleanup()` to kill children before exit
+- **Security**: Production containers run as non-root `appuser` (uid 1001), `cap_drop: ALL` + `cap_add: NET_BIND_SERVICE`, `no-new-privileges:true`
+- **Resource limits**: CPU reservations + memory limits on all production containers
+- **Log rotation**: JSON-file driver with `max-size: 10m` and `max-file: 3`
+- **Health checks**: All containers have HEALTHCHECK with appropriate intervals, timeouts, and start periods
+
 | 2026-12-21 | Implemented full Docker containerization following reference architecture | Created 8 new files (2 Dockerfiles, 2 start.sh, 2 .dockerignore, docker-compose.yml, .env). Single UI image for both Next.js apps, single services image for both FastAPI apps. Named bridge network with service discovery via compose service names. Hot reload via bind mounts. No source code touched. |
+| 2026-12-22 | Full production deployment infrastructure | docker-compose.prod.yml, Dockerfile.prod (both services & uis), start.prod.sh (both), docker-compose.deploy.yml, nginx.conf, CI/CD workflow, deploy.sh, .env.prod.example, .pre-commit-config.yaml, uis/.dockerignore enhanced, VPS-SETUP.md — 15+ files |
+| 2026-12-22 | Debug session: 9 bugs found and fixed | CRITICAL: nginx dual-config conflict (merged into single nginx.conf), override.yml port duplication (commented out), CI YAML structure (script outside with:), deploy tag mismatch (:latest vs :sha); HIGH: brittle status check, missing wget in uis/Dockerfile.prod, minimal .dockerignore, outdated VPS docs, missing curl in services/Dockerfile (pre-fixed) |

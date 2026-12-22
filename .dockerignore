@@ -1,0 +1,95 @@
+# ── Root .dockerignore ────────────────────────────────────────
+# Used when building the services image (build context = repo root).
+# The uis image uses its own uis/.dockerignore (context = ./uis).
+
+# Version control
+.git/
+.gitignore
+
+# Node.js — not needed in the services image
+node_modules/
+node_modules
+package.json
+package-lock.json
+pnpm-lock.yaml
+pnpm-workspace.yaml
+
+# Next.js build artifacts
+.next/
+dist/
+out/
+
+# Python artifacts
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+.venv*/
+*.egg-info/
+.pytest_cache/
+.coverage
+coverage/
+uv.lock
+
+# Environment files
+.env*
+!.env.example
+
+# IDE / editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Project-specific exclusions
+supplier_directory.json
+*.tsbuildinfo
+*.log
+playwright-report/
+test-results/
+screenshots/
+
+# Directories not needed in the services image (only services/ + packages/ needed)
+# NOTE: Prefix with / to only match root level — packages/shared/ must NOT be excluded
+/uis/
+/data/
+/docs/
+/scripts/
+/tests/
+/browser-tests/
+/agents/
+/skills/
+/workflows/
+/mcps/
+/internal/
+/infra/
+/shared/
+/src/
+/js/
+
+# Root files not needed (prefixed with / to only match repo root)
+/index.html
+/application.html
+/test-tw.html
+/styles.css
+/styles.min.css
+/robots.txt
+/sitemap.xml
+/tsconfig.json
+/tsconfig.test.json
+/playwright.config.cjs
+/AGENTS.md
+/CONTEXT.md
+/CONTEXT*.md
+/README.md
+/README.es.md
+/TESTING.md
+/package.json
+/package-lock.json
+/pnpm-lock.yaml
+/pnpm-workspace.yaml

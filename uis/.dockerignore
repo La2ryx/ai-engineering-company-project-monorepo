@@ -1,9 +1,43 @@
-node_modules
+# ── UI Build Context .dockerignore ─────────────────────────────
+
+# Version control
+.git/
+.gitignore
+
+# Dependencies — handled by npm ci in Dockerfile
+node_modules/
+
+# Next.js build artifacts — rebuilt inside Docker
+.next/
+dist/
+out/
+build/
 .next
-out
-dist
-build
+
+# Python artifacts (not needed in Node image)
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+*.egg-info/
+.pytest_cache/
+
+# Environment files
 .env*
-.env.*.local
-*.log
+!.env.example
+
+# IDE / editor
+.vscode/
+.idea/
+*.swp
+*~
+
+# OS files
 .DS_Store
+Thumbs.db
+
+# Logs and test artifacts
+*.log
+*.tsbuildinfo
+playwright-report/
+test-results/

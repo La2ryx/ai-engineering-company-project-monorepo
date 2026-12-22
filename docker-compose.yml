@@ -7,16 +7,44 @@ services:
     volumes:
       - ./uis:/uis
     env_file: .env
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 1G
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: 3
     networks: [monorepo-dev]
 
   services:
-    build: ./services
+    build:
+      context: .
+      dockerfile: services/Dockerfile
     ports:
       - "8001:8001"
       - "8002:8002"
     volumes:
       - ./services:/app
+      - ./packages:/app/packages
+      - ./pytest.ini:/app/pytest.ini
     env_file: .env
+    environment:
+      - PYTHONPATH=/app
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 512M
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: 3
     networks: [monorepo-dev]
 
 networks:

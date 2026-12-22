@@ -1,0 +1,50 @@
+# ── Pre-commit hooks for HealthCore monorepo ───────────────────
+# Install: pip install pre-commit && pre-commit install
+# Run all:  pre-commit run --all-files
+# Run one:  pre-commit run hadolint-dockerfile
+# Update:   pre-commit autoupdate
+# ────────────────────────────────────────────────────────────────
+
+repos:
+
+  # ── Dockerfile linting ───────────────────────────────────────
+  - repo: https://github.com/hadolint/hadolint
+    rev: v2.12.0
+    hooks:
+      - id: hadolint
+        name: Lint Dockerfiles
+        description: Runs hadolint to lint Dockerfiles for best practices
+        args:
+          - --ignore=DL3008   # Pin versions in apt-get (ok in multi-stage)
+          - --ignore=DL3013   # Pin versions in pip (managed by requirements)
+          - --ignore=DL3042   # Avoid cache directories (ok with --no-cache-dir)
+          - --ignore=SC2086   # Double quote to prevent glob expansion
+        files: ^(uis|services)/Dockerfile(\.prod)?$
+
+  # ── YAML linting ─────────────────────────────────────────────
+  - repo: https://github.com/pre-commit/mirrors-prettier
+    rev: v3.1.0
+    hooks:
+      - id: prettier
+        name: Format YAML/JSON/MD
+        types_or: [yaml, json, markdown]
+        args: [--check]
+
+  # ── General file hygiene ─────────────────────────────────────
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: trailing-whitespace
+        name: Trim trailing whitespace
+      - id: end-of-file-fixer
+        name: Ensure files end with newline
+      - id: check-added-large-files
+        name: Check for large files
+        args: [--maxkb=500]
+      - id: check-merge-conflict
+        name: Check for merge conflicts
+      - id: check-yaml
+        name: Check YAML syntax
+        args: [--allow-multiple-documents]
+      - id: check-json
+        name: Check JSON syntax
