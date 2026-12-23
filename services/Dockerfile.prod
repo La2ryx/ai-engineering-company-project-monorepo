@@ -60,5 +60,3 @@ USER appuser
 
 # Start both FastAPI apps
 CMD ["sh", "./start.sh"]
-
-CMD ["sh", "./start.sh"]
