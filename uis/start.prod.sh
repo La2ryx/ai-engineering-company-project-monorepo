@@ -19,10 +19,10 @@ cleanup() {
 
 trap cleanup SIGTERM SIGINT
 
-cd /uis/public-website && npm run start &
+cd /uis/public-website && npm run start -- -p 3001 &
 _PIDS="$_PIDS $!"
 
-cd /uis/backoffice && npm run start &
+cd /uis/backoffice && npm run start -- -p 3000 &
 _PIDS="$_PIDS $!"
 
 wait

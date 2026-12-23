@@ -52,7 +52,7 @@ nano .env   # Fill in your secrets
 | `SECRET_KEY` | Random string for JWT signing (`openssl rand -hex 32`) |
 | `DOCKER_USERNAME` | Your Docker Hub username (for pulling images) |
 
-**Leave empty** (defaults to relative path routing via nginx):
+**Leave empty** (defaults to relative path routing via Caddy):
 - `NEXT_PUBLIC_API_URL`
 - `NEXT_PUBLIC_INCIDENT_API_URL`
 - `NEXT_PUBLIC_INVENTORY_API_URL`
@@ -71,29 +71,34 @@ docker login
 
 ## 5️⃣ Set Up TLS / SSL (HTTPS)
 
-### Option A: Certbot (recommended — auto-renew)
+The reverse proxy uses **Caddy**, which automatically obtains and renews
+Let's Encrypt / ZeroSSL certificates — no manual Certbot needed.
 
-```bash
-sudo apt install -y certbot python3-certbot-nginx
-sudo certbot --nginx -d healthcore.com -d www.healthcore.com \
-  -d app.healthcore.com -d api.healthcore.com
-```
+### Enable HTTPS
 
-Then **uncomment the TLS blocks** inside `infra/nginx/nginx.conf`:
-1. Open the file and uncomment the **HTTP → HTTPS redirect** block
-2. Uncomment the **three SSL server blocks** (api, app, www)
-3. Add the cert volume to `docker-compose.deploy.yml`:
+1. **Add your domain** to the `Caddyfile` at the repo root.
+   Replace `:80` with your domain (e.g. `healthcore.com`).
+   Caddy will detect the domain and automatically:
+   - Obtain TLS certificates
+   - Serve HTTPS on port 443
+   - Redirect HTTP → HTTPS
+   - Renew certificates automatically
+
+2. **Uncomment port 443** in `docker-compose.deploy.yml`:
 ```yaml
-volumes:
-  - ./infra/nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
-  - /etc/letsencrypt:/etc/letsencrypt:ro                        # ← uncomment
+proxy:
+  ports:
+    - "80:80"
+    - "443:443"   # ← uncomment
 ```
 
-The embedded TLS config provides:
-- HTTP → HTTPS redirect (with acme-challenge passthrough for renewal)
-- TLSv1.2/TLSv1.3 only, modern ciphers
-- HSTS, OCSP stapling
-- SSL session caching
+3. **Restart the stack**:
+```bash
+docker compose -f docker-compose.deploy.yml up -d
+```
+
+> ✅ That's it — no Certbot, no manual renewal, no nginx config editing.
+> Caddy handles everything automatically.
 
 ### Option B: Self-signed (testing only)
 
@@ -181,10 +186,14 @@ You can also trigger a deploy manually from GitHub → **Actions → "Build, Pus
 
 ### docker-compose.override.yml
 
-The repo includes `docker-compose.override.yml` that **auto-loads** when you run `docker compose up` locally:
+The repo includes `docker-compose.override.yml` that **auto-loads** when you run `docker compose up` locally.
+
+By default, only the **Caddy proxy** publishes ports (`:80`). All other services
+communicate via the internal `app-network`. For local debugging, you can uncomment
+the port mappings in the override to access services directly:
 
 ```yaml
-# Exposes service ports directly to the host for debugging
+# Bypass Caddy and hit services directly for debugging
 services:
   services:
     ports:

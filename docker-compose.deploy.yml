@@ -17,12 +17,13 @@ services:
   uis:
     image: ${DOCKER_USERNAME:-healthcore}/healthcore-uis:${DOCKER_IMAGE_TAG:-latest}
     container_name: healthcore-uis
+    init: true
     restart: unless-stopped
     env_file: .env
     expose:
       - "3000"
       - "3001"
-    networks: [monorepo-dev]
+    networks: [app-network]
     # Security hardening
     security_opt:
       - no-new-privileges:true
@@ -48,6 +49,7 @@ services:
   services:
     image: ${DOCKER_USERNAME:-healthcore}/healthcore-services:${DOCKER_IMAGE_TAG:-latest}
     container_name: healthcore-services
+    init: true
     restart: unless-stopped
     env_file: .env
     environment:
@@ -55,7 +57,7 @@ services:
     expose:
       - "8001"
       - "8002"
-    networks: [monorepo-dev]
+    networks: [app-network]
     # Security hardening
     security_opt:
       - no-new-privileges:true
@@ -77,24 +79,30 @@ services:
         max-size: "10m"
         max-file: "3"
 
-  # ── Nginx reverse proxy ──────────────────────────────────────
-  nginx:
-    image: nginx:1.27-alpine
-    container_name: healthcore-nginx
+  # ── Caddy reverse proxy ──────────────────────────────────────
+  proxy:
+    image: caddy:2-alpine
+    container_name: healthcore-proxy
+    init: true
     restart: unless-stopped
     ports:
       - "80:80"
       - "443:443"
+      - "443:443/udp"
     volumes:
-      - ./infra/nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
-      # ── TLS: Uncomment after running Certbot ───────────────
-      # sudo certbot --nginx -d healthcore.com -d www.healthcore.com -d app.healthcore.com -d api.healthcore.com
-      # Then uncomment and enable TLS blocks inside nginx.conf:
-      # - /etc/letsencrypt:/etc/letsencrypt:ro
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
     depends_on:
       - uis
       - services
-    networks: [monorepo-dev]
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost/healthz"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    networks: [app-network]
     # Security hardening
     security_opt:
       - no-new-privileges:true
@@ -102,9 +110,6 @@ services:
       - ALL
     cap_add:
       - NET_BIND_SERVICE
-      - CHOWN
-      - SETGID
-      - SETUID
     # Resource limits
     deploy:
       resources:
@@ -120,6 +125,10 @@ services:
         max-file: "3"
 
 networks:
-  monorepo-dev:
-    name: monorepo-dev
+  app-network:
+    name: app-network
     driver: bridge
+
+volumes:
+  caddy_data:
+  caddy_config:

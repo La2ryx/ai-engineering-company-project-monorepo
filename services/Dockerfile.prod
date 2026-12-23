@@ -58,4 +58,7 @@ EXPOSE 8001 8002
 # Switch to non-root user
 USER appuser
 
+# Start both FastAPI apps
+CMD ["sh", "./start.sh"]
+
 CMD ["sh", "./start.sh"]

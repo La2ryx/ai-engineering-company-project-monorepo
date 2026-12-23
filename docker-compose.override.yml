@@ -3,10 +3,10 @@
 # Lets developers customize their local setup without touching
 # the main docker-compose.yml.
 #
-# ⚠️  The base docker-compose.yml already exposes all ports.
-#     This override is a placeholder for local customizations.
-#     Uncomment the blocks below ONLY if you want to override
-#     port mappings for your local environment.
+# In the base docker-compose.yml, only the Caddy proxy publishes
+# ports (80:80). Services communicate via the internal app-network.
+# Uncomment the blocks below ONLY if you need direct access to a
+# service's port for debugging (bypassing the proxy).
 #
 # Usage: docker compose up     # automatically picks this up
 # To skip: docker compose -f docker-compose.yml up

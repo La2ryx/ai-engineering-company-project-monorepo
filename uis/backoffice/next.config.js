@@ -1,4 +1,24 @@
 /** @type {import('next').NextConfig} */
+
+// ── Routing Strategy ──────────────────────────────────────────
+// In production (Docker), Caddy is the reverse proxy and handles
+// all API routing at the edge:
+//   /api/*          → services:8001   (Incident API)
+//   /supplier-api/* → services:8002   (Supplier API / auth / inventory / talent)
+//   /auth/*         → services:8002
+//   /inventory-api/* → services:8002
+//   /talent-api/*   → services:8002
+//
+// The rewrites below are ONLY needed for local development without
+// Docker (i.e. running `next dev` directly on the host, with
+// backend processes also running on the host).
+//
+// When deploying with Docker, these rewrites are NOT used because
+// Caddy handles the routing. The NEXT_PUBLIC_* env vars used by
+// client-side fetch() calls should be left empty (relative paths)
+// so that requests go through the browser → Caddy → backend flow.
+// ───────────────────────────────────────────────────────────────
+
 const nextConfig = {
   env: {
     NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL || '',
@@ -7,6 +27,7 @@ const nextConfig = {
     NEXT_PUBLIC_INVENTORY_API_URL: process.env.NEXT_PUBLIC_INVENTORY_API_URL || '',
   },
 
+  // ── Local development rewrites (host-only, NOT used in Docker) ──
   async rewrites() {
     const supplierApi = process.env.SUPPLIER_API_PROXY_TARGET || 'http://127.0.0.1:8002';
     const talentApi = process.env.NEXT_PUBLIC_TALENT_TRACKER_API_URL || '';

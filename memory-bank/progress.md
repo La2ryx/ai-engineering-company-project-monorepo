@@ -314,6 +314,20 @@ Local PostgreSQL data directory is at `/tmp/pgdata` and the server must be resta
 pg_ctl -D /tmp/pgdata -l /tmp/pg.log -o "-k /tmp/postgresql" start
 ```
 
+---
+
+### 🚀 Phase: Caddy Reverse Proxy Upgrade & Compose Hardening (2026-12-23)
+
+- [x] **Caddyfile fully rewritten** — Global options block (server timeouts, file logging with rotation), `/healthz` endpoint for proxy healthcheck, active `health_uri`/`health_interval 30s`/`health_timeout 5s`/`max_fails 3` on all 18 `reverse_proxy` directives
+- [x] **Compact HTTPS domain block** — Single-line commented config ready to uncomment with same health check config
+- [x] **`docker-compose.yml` hardened** — `init: true`, `security_opt: no-new-privileges:true`, `cap_drop: ALL`, `cap_add: NET_BIND_SERVICE` on all 3 services; `healthcheck` on proxy (wget to `/healthz`)
+- [x] **`docker-compose.prod.yml` hardened** — `init: true`, `read_only: true` on uis and services; `tmpfs: /tmp` on services for writable temp space
+- [x] **`docker-compose.deploy.yml` hardened** — `init: true` on all 3 services; `healthcheck` on proxy (wget to `/healthz`)
+- [x] **`.dockerignore` files verified** — Both `uis/.dockerignore` (comprehensive patterns) and `services/.dockerignore` already had correct exclusions
+- [x] **All files validated** — `get_errors` returns zero errors on Caddyfile, docker-compose.yml, docker-compose.prod.yml, docker-compose.deploy.yml
+
+---
+
 ## 🔜 Next Steps
 
 - [ ] **Milestone 7 — RAG & Memory**: Semantic knowledge base and search over clinical/operational docs.

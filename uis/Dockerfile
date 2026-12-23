@@ -4,8 +4,10 @@
 
 FROM node:22-alpine
 
-# Install wget for health check
-RUN apk add --no-cache wget
+# Install wget for health check + create non-root user
+RUN apk add --no-cache wget && \
+    addgroup --system --gid 1001 appgroup && \
+    adduser --system --uid 1001 --ingroup appgroup --no-create-home appuser
 
 WORKDIR /uis
 
@@ -25,5 +27,8 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
   CMD wget --no-verbose --tries=1 --spider http://localhost:3000/ || exit 1
 
 EXPOSE 3000 3001
+
+# Switch to non-root user
+USER appuser
 
 CMD ["sh", "./start.sh"]
