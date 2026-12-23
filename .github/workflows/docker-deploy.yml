@@ -26,6 +26,10 @@ on:
       - "test-results/**"
   workflow_dispatch:
 
+permissions:
+  contents: read
+  security-events: write
+
 env:
   DOCKER_REGISTRY: docker.io
   UI_IMAGE_NAME: healthcore-uis
