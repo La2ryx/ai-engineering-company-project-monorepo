@@ -83,6 +83,8 @@ jobs:
 
       # ── Scan UI image for vulnerabilities ────────────────────
       - name: Scan UI image with Trivy
+        id: trivy-ui
+        if: success()
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: ${{ steps.tags.outputs.ui_tag }}
@@ -91,10 +93,10 @@ jobs:
           exit-code: 0  # don't fail — just report
           severity: CRITICAL,HIGH
 
-      # ── Upload UI scan results ───────────────────────────────
+      # ── Upload UI scan results (only if SARIF file exists) ────
       - name: Upload Trivy UI results to GitHub Security
-        uses: github/codeql-action/upload-sarif@v3
-        if: always()
+        if: steps.trivy-ui.outcome == 'success'
+        uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: trivy-ui-results.sarif
           category: ui-image
@@ -114,6 +116,8 @@ jobs:
 
       # ── Scan Services image for vulnerabilities ──────────────
       - name: Scan Services image with Trivy
+        id: trivy-services
+        if: success()
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: ${{ steps.tags.outputs.services_tag }}
@@ -124,8 +128,8 @@ jobs:
 
       # ── Upload Services scan results ─────────────────────────
       - name: Upload Trivy Services results to GitHub Security
-        uses: github/codeql-action/upload-sarif@v3
-        if: always()
+        if: steps.trivy-services.outcome == 'success'
+        uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: trivy-services-results.sarif
           category: services-image

@@ -6,6 +6,13 @@
 .git/
 .gitignore
 
+# Secrets — NEVER bake these into the image
+.env
+.env.*
+.env.*.local
+*.pem
+*.key
+
 # Node.js — not needed in the services image
 node_modules/
 node_modules
@@ -18,6 +25,10 @@ pnpm-workspace.yaml
 .next/
 dist/
 out/
+
+# OS files
+.DS_Store
+Thumbs.db
 
 # Python artifacts
 __pycache__/

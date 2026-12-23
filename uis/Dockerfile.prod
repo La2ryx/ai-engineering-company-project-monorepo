@@ -2,12 +2,17 @@
 # Single image serving both Next.js apps (public-website, backoffice).
 # Builds both apps at image-build time so the image is self-contained.
 # Build context: ./uis
+#
+# Multi-stage build:
+#   deps     — install ALL dependencies (dev + prod)
+#   builder  — compile both apps using the full dependency tree
+#   runner   — production image with only production node_modules
 
 FROM node:22-alpine AS base
 
 WORKDIR /uis
 
-# ── Install dependencies ───────────────────────────────────────
+# ── Install ALL dependencies (dev + prod) ──────────────────────
 FROM base AS deps
 COPY public-website/package*.json ./public-website/
 COPY backoffice/package*.json ./backoffice/
@@ -31,15 +36,17 @@ RUN apk add --no-cache wget && \
     addgroup --system --gid 1001 appgroup && \
     adduser --system --uid 1001 --ingroup appgroup appuser
 
+# Install only PRODUCTION dependencies (smaller image, fewer CVEs)
+COPY public-website/package*.json ./public-website/
+COPY backoffice/package*.json ./backoffice/
+RUN cd public-website && npm ci --omit=dev && cd ../backoffice && npm ci --omit=dev
+
+# Copy built artifacts from builder (not node_modules — already installed above)
 COPY --from=builder /uis/public-website/.next ./public-website/.next
-COPY --from=builder /uis/public-website/package*.json ./public-website/
-COPY --from=builder /uis/public-website/node_modules ./public-website/node_modules
 COPY --from=builder /uis/public-website/public ./public-website/public
 COPY --from=builder /uis/public-website/next.config.js ./public-website/next.config.js
 
 COPY --from=builder /uis/backoffice/.next ./backoffice/.next
-COPY --from=builder /uis/backoffice/package*.json ./backoffice/
-COPY --from=builder /uis/backoffice/node_modules ./backoffice/node_modules
 COPY --from=builder /uis/backoffice/public ./backoffice/public
 COPY --from=builder /uis/backoffice/next.config.js ./backoffice/next.config.js
 

@@ -4,6 +4,13 @@
 .git/
 .gitignore
 
+# Secrets — NEVER bake these into the image
+.env
+.env.*
+.env.*.local
+*.pem
+*.key
+
 # Dependencies — handled by npm ci in Dockerfile
 node_modules/
 
@@ -18,6 +25,10 @@ build/
 __pycache__/
 *.pyc
 *.pyo
+
+# OS files
+.DS_Store
+Thumbs.db
 .venv/
 *.egg-info/
 .pytest_cache/
