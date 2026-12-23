@@ -32,6 +32,7 @@ permissions:
 
 env:
   DOCKER_REGISTRY: docker.io
+  DOCKER_USERNAME: la2rynix
   UI_IMAGE_NAME: healthcore-uis
   SERVICES_IMAGE_NAME: healthcore-services
 
@@ -62,10 +63,10 @@ jobs:
         run: |
           SHA="${GITHUB_SHA::7}"
           echo "sha=${SHA}" >> "$GITHUB_OUTPUT"
-          echo "ui_tag=${{ secrets.DOCKER_USERNAME }}/${{ env.UI_IMAGE_NAME }}:${SHA}" >> "$GITHUB_OUTPUT"
-          echo "services_tag=${{ secrets.DOCKER_USERNAME }}/${{ env.SERVICES_IMAGE_NAME }}:${SHA}" >> "$GITHUB_OUTPUT"
-          echo "ui_latest=${{ secrets.DOCKER_USERNAME }}/${{ env.UI_IMAGE_NAME }}:latest" >> "$GITHUB_OUTPUT"
-          echo "services_latest=${{ secrets.DOCKER_USERNAME }}/${{ env.SERVICES_IMAGE_NAME }}:latest" >> "$GITHUB_OUTPUT"
+          echo "ui_tag=${{ env.DOCKER_USERNAME }}/${{ env.UI_IMAGE_NAME }}:${SHA}" >> "$GITHUB_OUTPUT"
+          echo "services_tag=${{ env.DOCKER_USERNAME }}/${{ env.SERVICES_IMAGE_NAME }}:${SHA}" >> "$GITHUB_OUTPUT"
+          echo "ui_latest=${{ env.DOCKER_USERNAME }}/${{ env.UI_IMAGE_NAME }}:latest" >> "$GITHUB_OUTPUT"
+          echo "services_latest=${{ env.DOCKER_USERNAME }}/${{ env.SERVICES_IMAGE_NAME }}:latest" >> "$GITHUB_OUTPUT"
 
       # ── Build & push UI image ────────────────────────────────
       - name: Build and push UI image
@@ -142,7 +143,7 @@ jobs:
       - name: Deploy to VPS via SSH
         uses: appleboy/ssh-action@v1
         env:
-          DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+          DOCKER_USERNAME: ${{ env.DOCKER_USERNAME }}
           DOCKER_IMAGE_TAG: ${{ needs.build-and-push.outputs.sha }}
         with:
           host: ${{ secrets.VPS_HOST }}
