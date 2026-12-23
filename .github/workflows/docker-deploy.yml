@@ -78,7 +78,7 @@ jobs:
 
       # ── Scan UI image for vulnerabilities ────────────────────
       - name: Scan UI image with Trivy
-        uses: aquasecurity/trivy-action@v0.29
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: ${{ steps.tags.outputs.ui_tag }}
           format: sarif
@@ -109,7 +109,7 @@ jobs:
 
       # ── Scan Services image for vulnerabilities ──────────────
       - name: Scan Services image with Trivy
-        uses: aquasecurity/trivy-action@v0.29
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: ${{ steps.tags.outputs.services_tag }}
           format: sarif
