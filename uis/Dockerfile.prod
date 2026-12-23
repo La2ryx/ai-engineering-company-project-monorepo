@@ -18,6 +18,7 @@ FROM base AS builder
 COPY --from=deps /uis ./
 COPY public-website/ ./public-website/
 COPY backoffice/ ./backoffice/
+COPY next-base.tsconfig.json ./
 RUN cd public-website && npm run build
 RUN cd backoffice && npm run build
 
