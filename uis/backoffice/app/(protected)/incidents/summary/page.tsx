@@ -2,6 +2,13 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { getToken } from "@/lib/auth";
+import {
+  STATUS_LABELS,
+  ORIGIN_LABELS,
+  CATEGORY_LABELS,
+  BRANCH_LABELS,
+} from "@/lib/incidents";
+import { StatCard } from "@/components/incidents/StatCard";
 
 // ── Types ──────────────────────────────────────────────────
 
@@ -11,46 +18,6 @@ interface Summary {
   by_origin: Record<string, number>;
   by_branch: Record<string, number>;
 }
-
-const STATUS_LABELS: Record<string, string> = {
-  open: "Open",
-  in_progress: "In Progress",
-  resolved: "Resolved",
-  discarded: "Discarded",
-};
-
-const ORIGIN_LABELS: Record<string, string> = {
-  customer: "Customer",
-  branch: "Branch",
-  internal: "Internal",
-};
-
-const CATEGORY_LABELS: Record<string, string> = {
-  APPOINTMENT: "Appointment",
-  BILLING: "Billing",
-  CLINICAL_CARE: "Clinical Care",
-  ACCESSIBILITY: "Accessibility",
-  ADMINISTRATIVE: "Administrative",
-  IT_SYSTEMS: "IT Systems",
-  COMPLIANCE: "Compliance",
-  WORKFORCE: "Workforce",
-};
-
-const BRANCH_LABELS: Record<string, string> = {
-  "us-tx-austin-central": "Austin Central (TX)",
-  "us-tx-austin-north": "Austin North (TX)",
-  "us-tx-houston": "Houston (TX)",
-  "us-fl-miami": "Miami (FL)",
-  "us-fl-orlando": "Orlando (FL)",
-  "us-fl-tampa": "Tampa (FL)",
-  "us-ga-atlanta-midtown": "Atlanta Midtown (GA)",
-  "us-ga-atlanta-buckhead": "Atlanta Buckhead (GA)",
-  "us-ga-savannah": "Savannah (GA)",
-  "uk-lon-canary-wharf": "London Canary Wharf",
-  "uk-lon-kensington": "London Kensington",
-  "uk-man-manchester": "Manchester",
-  central: "Central Office",
-};
 
 const API_BASE = process.env.NEXT_PUBLIC_INCIDENT_API_URL || "";
 
@@ -196,25 +163,6 @@ export default function IncidentSummaryPage() {
 }
 
 // ── Sub-components ─────────────────────────────────────────
-
-function StatCard({
-  label,
-  value,
-  color,
-}: {
-  label: string;
-  value: number;
-  color: string;
-}) {
-  return (
-    <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-5">
-      <p className="text-xs text-[var(--color-text-muted)] font-medium uppercase tracking-wide">
-        {label}
-      </p>
-      <p className={`text-3xl font-bold mt-1 ${color}`}>{value}</p>
-    </div>
-  );
-}
 
 function SummaryTable({
   title,

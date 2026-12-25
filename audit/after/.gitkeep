@@ -1,0 +1,5 @@
+# Lighthouse screenshots (after fixes) go here
+#
+# After applying all fixes, rebuild and re-run Lighthouse:
+# cd uis/public-website && npm run build && npm run start
+# Then save after-fix screenshots to this directory

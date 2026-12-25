@@ -55,61 +55,61 @@ export function CandidateForm({
   const isEdit = !!initial;
 
   return (
-    <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       {/* Full Name */}
       <div>
-        <label style={labelStyle}>
-          Full Name <span style={{ color: "#ef4444" }}>*</span>
+        <label className="block text-xs font-semibold text-slate-600 mb-1">
+          Full Name <span className="text-red-500">*</span>
         </label>
         <input className="input" required value={fullName} onChange={(e) => setFullName(e.target.value)} />
       </div>
 
       {/* Email */}
       <div>
-        <label style={labelStyle}>
-          Email <span style={{ color: "#ef4444" }}>*</span>
+        <label className="block text-xs font-semibold text-slate-600 mb-1">
+          Email <span className="text-red-500">*</span>
         </label>
         <input className="input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
       </div>
 
       {/* Phone */}
       <div>
-        <label style={labelStyle}>
-          Phone <span style={{ color: "#ef4444" }}>*</span>
+        <label className="block text-xs font-semibold text-slate-600 mb-1">
+          Phone <span className="text-red-500">*</span>
         </label>
         <input className="input" required value={phone} onChange={(e) => setPhone(e.target.value)} />
       </div>
 
       {/* Position */}
       <div>
-        <label style={labelStyle}>
-          Position <span style={{ color: "#ef4444" }}>*</span>
+        <label className="block text-xs font-semibold text-slate-600 mb-1">
+          Position <span className="text-red-500">*</span>
         </label>
         <input className="input" required value={position} onChange={(e) => setPosition(e.target.value)} />
       </div>
 
       {/* LinkedIn URL */}
       <div>
-        <label style={labelStyle}>LinkedIn URL</label>
+        <label className="block text-xs font-semibold text-slate-600 mb-1">LinkedIn URL</label>
         <input className="input" type="url" value={linkedinUrl} onChange={(e) => setLinkedinUrl(e.target.value)} />
       </div>
 
       {/* CV URL */}
       <div>
-        <label style={labelStyle}>CV URL</label>
+        <label className="block text-xs font-semibold text-slate-600 mb-1">CV URL</label>
         <input className="input" type="url" value={cvUrl} onChange={(e) => setCvUrl(e.target.value)} />
       </div>
 
       {/* Experience Years */}
       <div>
-        <label style={labelStyle}>
-          Years of Experience <span style={{ color: "#ef4444" }}>*</span>
+        <label className="block text-xs font-semibold text-slate-600 mb-1">
+          Years of Experience <span className="text-red-500">*</span>
         </label>
         <input className="input" type="number" min="0" step="0.5" required value={experienceYears} onChange={(e) => setExperienceYears(e.target.value)} />
       </div>
 
       {/* Buttons */}
-      <div style={{ display: "flex", gap: "0.75rem", marginTop: "0.5rem" }}>
+      <div className="flex gap-3 mt-2">
         <button className="btn btn-primary" type="submit" disabled={submitting}>
           {submitting ? "Saving…" : isEdit ? "Update Candidate" : "Add Candidate"}
         </button>
@@ -122,11 +122,3 @@ export function CandidateForm({
     </form>
   );
 }
-
-const labelStyle: React.CSSProperties = {
-  display: "block",
-  fontSize: "0.8rem",
-  fontWeight: 600,
-  color: "#475569",
-  marginBottom: "0.25rem",
-};

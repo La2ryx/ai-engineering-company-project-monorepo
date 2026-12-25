@@ -2,41 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { getToken } from "@/lib/auth";
-
-// ── Constants from shared models (must match backend) ──────
-
-const CATEGORIES: Record<string, string> = {
-  APPOINTMENT: "Appointment",
-  BILLING: "Billing",
-  CLINICAL_CARE: "Clinical Care",
-  ACCESSIBILITY: "Accessibility",
-  ADMINISTRATIVE: "Administrative",
-  IT_SYSTEMS: "IT Systems",
-  COMPLIANCE: "Compliance",
-  WORKFORCE: "Workforce",
-};
-
-const ORIGINS: Record<string, string> = {
-  customer: "Customer",
-  branch: "Branch",
-  internal: "Internal",
-};
-
-const BRANCHES: Record<string, string> = {
-  "us-tx-austin-central": "Austin Central (TX)",
-  "us-tx-austin-north": "Austin North (TX)",
-  "us-tx-houston": "Houston (TX)",
-  "us-fl-miami": "Miami (FL)",
-  "us-fl-orlando": "Orlando (FL)",
-  "us-fl-tampa": "Tampa (FL)",
-  "us-ga-atlanta-midtown": "Atlanta Midtown (GA)",
-  "us-ga-atlanta-buckhead": "Atlanta Buckhead (GA)",
-  "us-ga-savannah": "Savannah (GA)",
-  "uk-lon-canary-wharf": "London Canary Wharf",
-  "uk-lon-kensington": "London Kensington",
-  "uk-man-manchester": "Manchester",
-  central: "Central Office",
-};
+import { CATEGORIES, ORIGINS, BRANCHES } from "@/lib/incidents";
 
 const API_BASE = process.env.NEXT_PUBLIC_INCIDENT_API_URL || "";
 

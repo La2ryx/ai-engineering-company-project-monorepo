@@ -3,6 +3,15 @@
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { getToken } from "@/lib/auth";
+import {
+  CATEGORY_ORDER,
+  STATUS_ORDER,
+  COUNTRY_ORDER,
+  SCORE_LABELS,
+  pct,
+} from "@/lib/incidents";
+import { StatCard } from "@/components/incidents/StatCard";
+import { BarChart } from "@/components/incidents/BarChart";
 
 // ── Types ──────────────────────────────────────────────────
 
@@ -37,30 +46,6 @@ interface AnalysisResult {
 type PageState = "idle" | "loading" | "done" | "error";
 
 const API_BASE = process.env.NEXT_PUBLIC_INCIDENT_API_URL || '';
-
-const CATEGORY_ORDER = [
-  "APPOINTMENT",
-  "BILLING",
-  "CLINICAL_CARE",
-  "ACCESSIBILITY",
-  "ADMINISTRATIVE",
-];
-const STATUS_ORDER = ["OPEN", "CLOSED", "DISCARDED"];
-const COUNTRY_ORDER = ["US", "UK"];
-const SCORE_LABELS: Record<number, string> = {
-  1: "Very dissatisfied",
-  2: "Dissatisfied",
-  3: "Neutral",
-  4: "Satisfied",
-  5: "Very satisfied",
-};
-
-// ── Helpers ────────────────────────────────────────────────
-
-function pct(part: number, total: number): string {
-  if (!total) return "0.0%";
-  return ((part / total) * 100).toFixed(1) + "%";
-}
 
 // ── Component ──────────────────────────────────────────────
 
@@ -299,7 +284,7 @@ export default function IncidentsPage() {
           )}
 
           {/* Category breakdown */}
-          <BreakdownSection
+          <BarChart
             title="Breakdown by Category"
             data={result.category_breakdown}
             order={CATEGORY_ORDER}
@@ -307,7 +292,7 @@ export default function IncidentsPage() {
           />
 
           {/* Status breakdown */}
-          <BreakdownSection
+          <BarChart
             title="Breakdown by Status"
             data={result.status_breakdown}
             order={STATUS_ORDER}
@@ -315,7 +300,7 @@ export default function IncidentsPage() {
           />
 
           {/* Country breakdown */}
-          <BreakdownSection
+          <BarChart
             title="Breakdown by Country"
             data={result.country_breakdown}
             order={COUNTRY_ORDER}
@@ -425,65 +410,4 @@ export default function IncidentsPage() {
   );
 }
 
-// ── Sub-components ─────────────────────────────────────────
-
-function StatCard({
-  label,
-  value,
-  color,
-}: {
-  label: string;
-  value: number;
-  color: string;
-}) {
-  return (
-    <div className="border border-[var(--color-border)] rounded-lg p-4 text-center">
-      <p className="text-sm text-[var(--color-text-muted)]">{label}</p>
-      <p className={`text-3xl font-bold ${color}`}>{value}</p>
-    </div>
-  );
-}
-
-function BreakdownSection({
-  title,
-  data,
-  order,
-  total,
-}: {
-  title: string;
-  data: Record<string, number>;
-  order: string[];
-  total: number;
-}) {
-  const maxCount = Math.max(...order.map((k) => data[k] ?? 0), 1);
-
-  return (
-    <section className="bg-[var(--color-card)] border border-[var(--color-border)] rounded-xl p-6">
-      <h2 className="text-lg font-semibold mb-3">{title}</h2>
-      <div className="space-y-2">
-        {order.map((key) => {
-          const count = data[key] ?? 0;
-          const barWidth = maxCount > 0 ? (count / maxCount) * 100 : 0;
-          return (
-            <div key={key} className="flex items-center gap-3">
-              <span className="w-32 shrink-0 text-sm font-medium">{key}</span>
-              <div className="flex-1 bg-gray-200 dark:bg-gray-700 rounded h-6 overflow-hidden">
-                <div
-                  className="bg-[var(--color-primary-light)] h-full rounded transition-all"
-                  style={{ width: `${barWidth}%` }}
-                />
-              </div>
-              <span className="font-mono text-sm w-16 text-right">
-                {count}
-                <span className="text-[var(--color-text-muted)]">
-                  {" "}
-                  ({pct(count, total)})
-                </span>
-              </span>
-            </div>
-          );
-        })}
-      </div>
-    </section>
-  );
-}
+// ── Sub-components (now imported from @/components/incidents/) ──

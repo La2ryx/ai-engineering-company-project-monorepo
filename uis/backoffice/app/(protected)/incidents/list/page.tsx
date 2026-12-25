@@ -2,6 +2,13 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { getToken } from "@/lib/auth";
+import {
+  STATUS_LABELS,
+  STATUS_COLORS,
+  ORIGIN_LABELS,
+  BRANCH_LABELS,
+  CATEGORY_LABELS,
+} from "@/lib/incidents";
 
 // ── Types ──────────────────────────────────────────────────
 
@@ -16,56 +23,6 @@ interface Incident {
   created_at: string;
   updated_at: string;
 }
-
-const STATUS_LABELS: Record<string, string> = {
-  open: "Open",
-  in_progress: "In Progress",
-  resolved: "Resolved",
-  discarded: "Discarded",
-};
-
-const STATUS_COLORS: Record<string, string> = {
-  open: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300",
-  in_progress:
-    "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300",
-  resolved:
-    "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300",
-  discarded:
-    "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400",
-};
-
-const ORIGIN_LABELS: Record<string, string> = {
-  customer: "Customer",
-  branch: "Branch",
-  internal: "Internal",
-};
-
-const BRANCH_LABELS: Record<string, string> = {
-  "us-tx-austin-central": "Austin Central (TX)",
-  "us-tx-austin-north": "Austin North (TX)",
-  "us-tx-houston": "Houston (TX)",
-  "us-fl-miami": "Miami (FL)",
-  "us-fl-orlando": "Orlando (FL)",
-  "us-fl-tampa": "Tampa (FL)",
-  "us-ga-atlanta-midtown": "Atlanta Midtown (GA)",
-  "us-ga-atlanta-buckhead": "Atlanta Buckhead (GA)",
-  "us-ga-savannah": "Savannah (GA)",
-  "uk-lon-canary-wharf": "London Canary Wharf",
-  "uk-lon-kensington": "London Kensington",
-  "uk-man-manchester": "Manchester",
-  central: "Central Office",
-};
-
-const CATEGORY_LABELS: Record<string, string> = {
-  APPOINTMENT: "Appointment",
-  BILLING: "Billing",
-  CLINICAL_CARE: "Clinical Care",
-  ACCESSIBILITY: "Accessibility",
-  ADMINISTRATIVE: "Administrative",
-  IT_SYSTEMS: "IT Systems",
-  COMPLIANCE: "Compliance",
-  WORKFORCE: "Workforce",
-};
 
 const API_BASE = process.env.NEXT_PUBLIC_INCIDENT_API_URL || "";
 
