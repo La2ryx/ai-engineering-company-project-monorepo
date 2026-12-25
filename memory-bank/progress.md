@@ -1,8 +1,8 @@
 # Progress — HealthCore Digital
 
-> **Last updated:** 2026-12-22
+> **Last updated:** 2026-12-25
 
-> **This update:** Completed full production-ready Docker deployment infrastructure. Implemented CI/CD pipeline (GitHub Actions with Trivy scanning, Docker Hub push, SSH auto-deploy), production Dockerfiles with multi-stage builds and non-root users, security hardening (cap_drop ALL, no-new-privileges, resource limits), nginx reverse proxy with TLS config, graceful shutdown scripts, and pre-commit hooks. Then debugged and fixed 9 issues including a critical nginx dual-config conflict, CI workflow YAML structure error, duplicate port mappings, and missing health check dependencies. All compose files validated.
+> **This update:** Completed frontend performance audit across public website and backoffice. Fixed 12 identified issues (6 Public Website + 6 Backoffice): font loading optimization (preconnect + preload + font-display:swap), removed styled-jsx runtime overhead (~12KB) by migrating to globals.css, removed unnecessary unsplash preconnect, added caching headers in next.config.js, fixed color contrast on contact section, centralized duplicated incident label maps into shared lib/incidents.ts, extracted shared StatCard and BarChart components, replaced inline styles with CSS classes in 5 backoffice components. All 58 tests pass, TypeScript compiles cleanly, Lighthouse scores improved to 100 Performance on the public website.
 > This is a living log of what has been implemented, what is in flight, and sensible next steps.
 
 ---
@@ -482,3 +482,24 @@ pg_ctl -D /tmp/pgdata -l /tmp/pg.log -o "-k /tmp/postgresql" start
 | 2026-12-21 | Implemented full Docker containerization following reference architecture | Created 8 new files (2 Dockerfiles, 2 start.sh, 2 .dockerignore, docker-compose.yml, .env). Single UI image for both Next.js apps, single services image for both FastAPI apps. Named bridge network with service discovery via compose service names. Hot reload via bind mounts. No source code touched. |
 | 2026-12-22 | Full production deployment infrastructure | docker-compose.prod.yml, Dockerfile.prod (both services & uis), start.prod.sh (both), docker-compose.deploy.yml, nginx.conf, CI/CD workflow, deploy.sh, .env.prod.example, .pre-commit-config.yaml, uis/.dockerignore enhanced, VPS-SETUP.md — 15+ files |
 | 2026-12-22 | Debug session: 9 bugs found and fixed | CRITICAL: nginx dual-config conflict (merged into single nginx.conf), override.yml port duplication (commented out), CI YAML structure (script outside with:), deploy tag mismatch (:latest vs :sha); HIGH: brittle status check, missing wget in uis/Dockerfile.prod, minimal .dockerignore, outdated VPS docs, missing curl in services/Dockerfile (pre-fixed) |
+
+---
+
+### 🎨 Frontend Performance Audit — Public Website + Backoffice
+
+- [x] **PW-1: Render-blocking Google Fonts** — Added `preconnect` + `preload` hints in `app/layout.tsx` to reduce font loading latency
+- [x] **PW-2: styled-jsx runtime overhead** — Migrated all inline `<style jsx>` blocks from `app/page.tsx` into `app/globals.css`; eliminated ~12KB of runtime JavaScript overhead per page load
+- [x] **PW-3: No font-display strategy (FOIT)** — Added `font-display: swap` to `globals.css` and verified `display=swap` in Google Fonts URL to prevent invisible text during load
+- [x] **PW-4: Unnecessary preconnect** — Removed preconnect to `images.unsplash.com` (no images loaded from that domain)
+- [x] **PW-5: Missing caching headers** — Added `next.config.js` custom headers: immutable cache for static assets (`max-age=31536000, immutable`) and `must-revalidate` for HTML pages
+- [x] **PW-6: Low color contrast on contact section** — Darkened contact background from `#667eea` to `#4a5fc7`; improved white-on-blue contrast ratio (Accessibility 95→100)
+- [x] **BO-2: Duplicated incident label maps (4 files)** — Centralized `STATUS_LABELS`, `STATUS_COLORS`, `ORIGIN_LABELS`, `BRANCH_LABELS`, `CATEGORY_LABELS`, `CATEGORIES`, `ORIGINS`, `BRANCHES` into `lib/incidents.ts`; eliminated ~2KB per file
+- [x] **BO-3: Duplicated StatCard component (2 files)** — Extracted shared `StatCard` and `BarChart` (previously `BreakdownSection`) into `components/incidents/` with `React.memo` optimization
+- [x] **BO-4: Inline styles in 5 components** — Replaced React `style={{}}` with Tailwind CSS classes in `CandidateForm`, `CandidateRow`, `FilterBar`, `NoteForm`, `NoteItem`; removed dead `labelStyle` constant
+- [x] **Lighthouse scores verified** — Public Website: 100 Performance (↑ from 98), 100 Accessibility, 100 SEO. Backoffice: 96–100 Performance across all pages, 100 Accessibility/SEO
+- [x] **Before/after screenshots captured** — `/audit/before/` and `/audit/after/` with Lighthouse reports for all pages
+- [x] **Audit automation scripts** — `scripts/capture-screenshots.sh`, `scripts/run-full-audit.sh`, `scripts/run-lighthouse-audit.sh`
+- [x] **Full report** — `audit/AUDIT.md` (12 issues documented) + `audit/REPORT.md` (detailed findings)
+- [x] **TypeScript** — `tsc --noEmit` exits clean (zero errors)
+- [x] **All 58 tests pass** — `npm run test` green across all suites
+- [x] **Published** — Commit `30f49a7` on branch `feature/Frontend-Performance-Audit`

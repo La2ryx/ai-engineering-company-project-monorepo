@@ -9,30 +9,20 @@ interface NoteItemProps {
 
 export function NoteItem({ note, onDelete, deleteLabel }: NoteItemProps) {
   return (
-    <div
-      className="card"
-      style={{
-        marginBottom: "0.5rem",
-        display: "flex",
-        justifyContent: "space-between",
-        alignItems: "flex-start",
-        gap: "0.75rem",
-      }}
-    >
-      <div style={{ flex: 1 }}>
-        <p style={{ fontSize: "0.9rem", whiteSpace: "pre-wrap" }}>
+    <div className="card flex justify-between items-start gap-3 mb-2">
+      <div className="flex-1">
+        <p className="text-sm whitespace-pre-wrap">
           {note.content}
         </p>
         {note.created_at && (
-          <p style={{ fontSize: "0.75rem", color: "#94a3b8", marginTop: "0.25rem" }}>
+          <p className="text-xs text-slate-400 mt-1">
             {new Date(note.created_at).toLocaleString()}
           </p>
         )}
       </div>
       <div>
         <button
-          className="btn btn-danger"
-          style={{ padding: "0.35rem 0.75rem", fontSize: "0.8rem" }}
+          className="btn btn-danger px-3 py-1.5 text-xs"
           onClick={() => onDelete(note.id)}
         >
           {deleteLabel || "Delete"}

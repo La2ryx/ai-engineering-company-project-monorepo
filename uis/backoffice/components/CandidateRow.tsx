@@ -24,34 +24,20 @@ export function CandidateRow({
   const tgc = getStageColor(candidate.stage);
 
   return (
-    <Link href={`/talent-pipeline-tracker/candidates/${candidate.id}`} style={{ textDecoration: "none", color: "inherit" }}>
+    <Link href={`/talent-pipeline-tracker/candidates/${candidate.id}`} className="no-underline text-inherit">
       <div
-        className="card"
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          marginBottom: "0.75rem",
-          cursor: "pointer",
-          transition: "box-shadow 0.15s",
-        }}
-        onMouseEnter={(e) =>
-          (e.currentTarget.style.boxShadow = "0 2px 8px rgba(0,0,0,0.08)")
-        }
-        onMouseLeave={(e) =>
-          (e.currentTarget.style.boxShadow = "none")
-        }
+        className="card flex justify-between items-center mb-3 cursor-pointer transition-shadow duration-150 hover:shadow-md"
       >
         <div>
-          <div style={{ fontWeight: 600, marginBottom: "0.25rem" }}>
+          <div className="font-semibold mb-1">
             {candidate.full_name}
           </div>
-          <div style={{ fontSize: "0.875rem", color: "#64748b" }}>
+          <div className="text-sm text-slate-500">
             {candidate.position}
           </div>
         </div>
 
-        <div style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
+        <div className="flex gap-3 items-center">
           <span
             className="badge"
             style={{ background: sc.bg, color: sc.text }}

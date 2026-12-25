@@ -1,0 +1,7 @@
+# Lighthouse screenshots (before fixes) go here
+# 
+# To capture:
+# 1. Build: cd uis/public-website && npm run build && npm run start
+# 2. Open Chrome DevTools → Lighthouse tab
+# 3. Run audits on http://localhost:3000/ (Mobile + Desktop)
+# 4. Save screenshots to this directory

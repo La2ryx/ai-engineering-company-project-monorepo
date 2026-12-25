@@ -23,26 +23,10 @@ export function FilterBar({
   onClear,
 }: FilterBarProps) {
   return (
-    <div
-      style={{
-        display: "flex",
-        gap: "0.75rem",
-        flexWrap: "wrap",
-        alignItems: "flex-end",
-        marginBottom: "1.5rem",
-      }}
-    >
+    <div className="flex flex-wrap gap-3 items-end mb-6">
       {/* Status filter */}
-      <div style={{ flex: "1 1 160px" }}>
-        <label
-          style={{
-            display: "block",
-            fontSize: "0.75rem",
-            fontWeight: 600,
-            marginBottom: "0.25rem",
-            color: "#64748b",
-          }}
-        >
+      <div className="min-w-[160px] flex-1">
+        <label className="block text-xs font-semibold mb-1 text-slate-500">
           Status
         </label>
         <select
@@ -63,16 +47,8 @@ export function FilterBar({
       </div>
 
       {/* Stage filter */}
-      <div style={{ flex: "1 1 160px" }}>
-        <label
-          style={{
-            display: "block",
-            fontSize: "0.75rem",
-            fontWeight: 600,
-            marginBottom: "0.25rem",
-            color: "#64748b",
-          }}
-        >
+      <div className="min-w-[160px] flex-1">
+        <label className="block text-xs font-semibold mb-1 text-slate-500">
           Stage
         </label>
         <select
@@ -93,16 +69,8 @@ export function FilterBar({
       </div>
 
       {/* Search */}
-      <div style={{ flex: "1 1 200px" }}>
-        <label
-          style={{
-            display: "block",
-            fontSize: "0.75rem",
-            fontWeight: 600,
-            marginBottom: "0.25rem",
-            color: "#64748b",
-          }}
-        >
+      <div className="min-w-[200px] flex-1">
+        <label className="block text-xs font-semibold mb-1 text-slate-500">
           Search
         </label>
         <input
@@ -116,9 +84,7 @@ export function FilterBar({
 
       {/* Clear */}
       <div>
-        <label style={{ display: "block", visibility: "hidden", fontSize: "0.75rem" }}>
-          &nbsp;
-        </label>
+        <label className="block text-xs invisible">&nbsp;</label>
         <button className="btn btn-secondary" onClick={onClear}>
           Clear Filters
         </button>

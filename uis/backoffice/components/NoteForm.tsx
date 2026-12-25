@@ -33,14 +33,13 @@ export function NoteForm({
   return (
     <form onSubmit={handleSubmit}>
       <textarea
-        className="input"
-        style={{ minHeight: "80px", resize: "vertical" }}
+        className="input min-h-[80px] resize-y"
         placeholder={placeholder}
         value={content}
         onChange={(e) => setContent(e.target.value)}
         disabled={submitting}
       />
-      <div style={{ marginTop: "0.5rem" }}>
+      <div className="mt-2">
         <button
           className="btn btn-primary"
           type="submit"
