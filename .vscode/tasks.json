@@ -8,6 +8,13 @@
 			"isBackground": true,
 			"problemMatcher": [],
 			"group": "build"
+		},
+		{
+			"label": "Run Supplier Directory API",
+			"type": "shell",
+			"command": "cd /workspaces/ai-engineering-company-project-monorepo/services/supplier-directory-api && python3 -m uvicorn src.app:app --reload --port 8002",
+			"isBackground": true,
+			"group": "build"
 		}
 	]
 }

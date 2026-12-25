@@ -11,157 +11,29 @@
     <meta property="og:description" content="6 outpatient clinics across the US offering same-day appointments, extended hours, and bilingual care.">
     <meta property="og:url" content="https://la2ryx.github.io/ai-engineering-company-project-monorepo/">
     <title data-i18n="page_title">HealthCore | Healthcare that fits your life</title>
+
+    <!-- Preload critical resources -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
+    <link rel="preload" as="image" href="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=640&h=480&q=70" imagesrcset="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=640&h=480&q=70 640w, https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=960&h=720&q=75 960w, https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1200&h=900&q=80 1200w" imagesizes="(min-width: 768px) 48vw, calc(100vw - 2.5rem)" fetchpriority="high">
+
+    <!-- Preload hero image (LCP element) -->
+
+    <!-- Critical inline CSS to prevent FOIT (Flash of Invisible Text) -->
+    <style>
+      /* System font fallback while Google Fonts load */
+      body { font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; }
+      h1, h2, h3, .font-\\['Fraunces'\\] { font-family: Georgia, 'Times New Roman', serif; }
+    </style>
+
+    <!-- Google Fonts with display=swap to prevent invisible text -->
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
+
+    <!-- Full compiled styles (render-blocking but optimized) -->
     <link rel="stylesheet" href="styles.min.css">
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@graph": [
-          {
-            "@type": "MedicalOrganization",
-            "@id": "https://www.healthcore.com/#organization",
-            "name": "HealthCore",
-            "url": "https://www.healthcore.com",
-            "description": "Outpatient healthcare network offering primary care, specialist consultations, chronic disease management, and preventive health programmes.",
-            "telephone": "+1-512-340-8800",
-            "foundingDate": "2011",
-            "logo": "https://www.healthcore.com/logo.png",
-            "availableLanguage": ["English", "Spanish"],
-            "areaServed": ["US"],
-            "address": {
-              "@type": "PostalAddress",
-              "addressLocality": "Austin",
-              "addressRegion": "Texas",
-              "addressCountry": "US"
-            },
-            "contactPoint": {
-              "@type": "ContactPoint",
-              "telephone": "+1-512-340-8800",
-              "contactType": "patient services",
-              "availableLanguage": ["English", "Spanish"]
-            },
-            "sameAs": [
-              "https://linkedin.com/company/healthcore",
-              "https://facebook.com/healthcore",
-              "https://instagram.com/healthcore"
-            ],
-            "location": [
-              { "@id": "https://www.healthcore.com/#clinic-austin-central" },
-              { "@id": "https://www.healthcore.com/#clinic-austin-north" },
-              { "@id": "https://www.healthcore.com/#clinic-san-antonio" },
-              { "@id": "https://www.healthcore.com/#clinic-miami" },
-              { "@id": "https://www.healthcore.com/#clinic-orlando" },
-              { "@id": "https://www.healthcore.com/#clinic-atlanta" }
-            ]
-          },
-          {
-            "@type": "MedicalClinic",
-            "@id": "https://www.healthcore.com/#clinic-austin-central",
-            "name": "HealthCore Austin Central",
-            "url": "https://www.healthcore.com",
-            "description": "HealthCore outpatient clinic in Austin, Texas.",
-            "telephone": "+1-512-340-8800",
-            "openingHours": "Mo-Fr 07:00-20:00 Sa 09:00-15:00",
-            "medicalSpecialty": "PrimaryCare",
-            "parentOrganization": { "@id": "https://www.healthcore.com/#organization" },
-            "address": {
-              "@type": "PostalAddress",
-              "addressLocality": "Austin",
-              "addressRegion": "TX",
-              "addressCountry": "US"
-            }
-          },
-          {
-            "@type": "MedicalClinic",
-            "@id": "https://www.healthcore.com/#clinic-austin-north",
-            "name": "HealthCore Austin North",
-            "url": "https://www.healthcore.com",
-            "description": "HealthCore outpatient clinic in Austin, Texas.",
-            "telephone": "+1-512-340-8810",
-            "openingHours": "Mo-Fr 08:00-19:00",
-            "medicalSpecialty": "PrimaryCare",
-            "parentOrganization": { "@id": "https://www.healthcore.com/#organization" },
-            "address": {
-              "@type": "PostalAddress",
-              "addressLocality": "Austin",
-              "addressRegion": "TX",
-              "addressCountry": "US"
-            }
-          },
-          {
-            "@type": "MedicalClinic",
-            "@id": "https://www.healthcore.com/#clinic-san-antonio",
-            "name": "HealthCore San Antonio",
-            "url": "https://www.healthcore.com",
-            "description": "HealthCore outpatient clinic in San Antonio, Texas.",
-            "telephone": "+1-210-720-4400",
-            "openingHours": "Mo-Fr 08:00-18:00 Sa 09:00-13:00",
-            "medicalSpecialty": "PrimaryCare",
-            "parentOrganization": { "@id": "https://www.healthcore.com/#organization" },
-            "address": {
-              "@type": "PostalAddress",
-              "addressLocality": "San Antonio",
-              "addressRegion": "TX",
-              "addressCountry": "US"
-            }
-          },
-          {
-            "@type": "MedicalClinic",
-            "@id": "https://www.healthcore.com/#clinic-miami",
-            "name": "HealthCore Miami",
-            "url": "https://www.healthcore.com",
-            "description": "HealthCore outpatient clinic in Miami, Florida.",
-            "telephone": "+1-305-510-7700",
-            "openingHours": "Mo-Fr 07:00-20:00 Sa 09:00-16:00",
-            "medicalSpecialty": "PrimaryCare",
-            "parentOrganization": { "@id": "https://www.healthcore.com/#organization" },
-            "address": {
-              "@type": "PostalAddress",
-              "addressLocality": "Miami",
-              "addressRegion": "FL",
-              "addressCountry": "US"
-            }
-          },
-          {
-            "@type": "MedicalClinic",
-            "@id": "https://www.healthcore.com/#clinic-orlando",
-            "name": "HealthCore Orlando",
-            "url": "https://www.healthcore.com",
-            "description": "HealthCore outpatient clinic in Orlando, Florida.",
-            "telephone": "+1-407-892-6600",
-            "openingHours": "Mo-Fr 08:00-18:00",
-            "medicalSpecialty": "PrimaryCare",
-            "parentOrganization": { "@id": "https://www.healthcore.com/#organization" },
-            "address": {
-              "@type": "PostalAddress",
-              "addressLocality": "Orlando",
-              "addressRegion": "FL",
-              "addressCountry": "US"
-            }
-          },
-          {
-            "@type": "MedicalClinic",
-            "@id": "https://www.healthcore.com/#clinic-atlanta",
-            "name": "HealthCore Atlanta",
-            "url": "https://www.healthcore.com",
-            "description": "HealthCore outpatient clinic in Atlanta, Georgia.",
-            "telephone": "+1-404-330-9900",
-            "openingHours": "Mo-Fr 08:00-19:00",
-            "medicalSpecialty": "PrimaryCare",
-            "parentOrganization": { "@id": "https://www.healthcore.com/#organization" },
-            "address": {
-              "@type": "PostalAddress",
-              "addressLocality": "Atlanta",
-              "addressRegion": "GA",
-              "addressCountry": "US"
-            }
-          }
-        ]
-      }
-    </script>
+
+    <!-- Deferred JavaScript -->
     <script src="js/i18n.js" defer></script>
     <script src="js/app.js" defer></script>
   </head>
@@ -313,5 +185,153 @@
         </nav>
       </div>
     </footer>
+
+    <!-- JSON-LD Structured Data (moved from <head> to after content for faster parsing) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "MedicalOrganization",
+            "@id": "https://www.healthcore.com/#organization",
+            "name": "HealthCore",
+            "url": "https://www.healthcore.com",
+            "description": "Outpatient healthcare network offering primary care, specialist consultations, chronic disease management, and preventive health programmes.",
+            "telephone": "+1-512-340-8800",
+            "foundingDate": "2011",
+            "logo": "https://www.healthcore.com/logo.png",
+            "availableLanguage": ["English", "Spanish"],
+            "areaServed": ["US"],
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Austin",
+              "addressRegion": "Texas",
+              "addressCountry": "US"
+            },
+            "contactPoint": {
+              "@type": "ContactPoint",
+              "telephone": "+1-512-340-8800",
+              "contactType": "patient services",
+              "availableLanguage": ["English", "Spanish"]
+            },
+            "sameAs": [
+              "https://linkedin.com/company/healthcore",
+              "https://facebook.com/healthcore",
+              "https://instagram.com/healthcore"
+            ],
+            "location": [
+              { "@id": "https://www.healthcore.com/#clinic-austin-central" },
+              { "@id": "https://www.healthcore.com/#clinic-austin-north" },
+              { "@id": "https://www.healthcore.com/#clinic-san-antonio" },
+              { "@id": "https://www.healthcore.com/#clinic-miami" },
+              { "@id": "https://www.healthcore.com/#clinic-orlando" },
+              { "@id": "https://www.healthcore.com/#clinic-atlanta" }
+            ]
+          },
+          {
+            "@type": "MedicalClinic",
+            "@id": "https://www.healthcore.com/#clinic-austin-central",
+            "name": "HealthCore Austin Central",
+            "url": "https://www.healthcore.com",
+            "description": "HealthCore outpatient clinic in Austin, Texas.",
+            "telephone": "+1-512-340-8800",
+            "openingHours": "Mo-Fr 07:00-20:00 Sa 09:00-15:00",
+            "medicalSpecialty": "PrimaryCare",
+            "parentOrganization": { "@id": "https://www.healthcore.com/#organization" },
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Austin",
+              "addressRegion": "TX",
+              "addressCountry": "US"
+            }
+          },
+          {
+            "@type": "MedicalClinic",
+            "@id": "https://www.healthcore.com/#clinic-austin-north",
+            "name": "HealthCore Austin North",
+            "url": "https://www.healthcore.com",
+            "description": "HealthCore outpatient clinic in Austin, Texas.",
+            "telephone": "+1-512-340-8810",
+            "openingHours": "Mo-Fr 08:00-19:00",
+            "medicalSpecialty": "PrimaryCare",
+            "parentOrganization": { "@id": "https://www.healthcore.com/#organization" },
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Austin",
+              "addressRegion": "TX",
+              "addressCountry": "US"
+            }
+          },
+          {
+            "@type": "MedicalClinic",
+            "@id": "https://www.healthcore.com/#clinic-san-antonio",
+            "name": "HealthCore San Antonio",
+            "url": "https://www.healthcore.com",
+            "description": "HealthCore outpatient clinic in San Antonio, Texas.",
+            "telephone": "+1-210-720-4400",
+            "openingHours": "Mo-Fr 08:00-18:00 Sa 09:00-13:00",
+            "medicalSpecialty": "PrimaryCare",
+            "parentOrganization": { "@id": "https://www.healthcore.com/#organization" },
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "San Antonio",
+              "addressRegion": "TX",
+              "addressCountry": "US"
+            }
+          },
+          {
+            "@type": "MedicalClinic",
+            "@id": "https://www.healthcore.com/#clinic-miami",
+            "name": "HealthCore Miami",
+            "url": "https://www.healthcore.com",
+            "description": "HealthCore outpatient clinic in Miami, Florida.",
+            "telephone": "+1-305-510-7700",
+            "openingHours": "Mo-Fr 07:00-20:00 Sa 09:00-16:00",
+            "medicalSpecialty": "PrimaryCare",
+            "parentOrganization": { "@id": "https://www.healthcore.com/#organization" },
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Miami",
+              "addressRegion": "FL",
+              "addressCountry": "US"
+            }
+          },
+          {
+            "@type": "MedicalClinic",
+            "@id": "https://www.healthcore.com/#clinic-orlando",
+            "name": "HealthCore Orlando",
+            "url": "https://www.healthcore.com",
+            "description": "HealthCore outpatient clinic in Orlando, Florida.",
+            "telephone": "+1-407-892-6600",
+            "openingHours": "Mo-Fr 08:00-18:00",
+            "medicalSpecialty": "PrimaryCare",
+            "parentOrganization": { "@id": "https://www.healthcore.com/#organization" },
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Orlando",
+              "addressRegion": "FL",
+              "addressCountry": "US"
+            }
+          },
+          {
+            "@type": "MedicalClinic",
+            "@id": "https://www.healthcore.com/#clinic-atlanta",
+            "name": "HealthCore Atlanta",
+            "url": "https://www.healthcore.com",
+            "description": "HealthCore outpatient clinic in Atlanta, Georgia.",
+            "telephone": "+1-404-330-9900",
+            "openingHours": "Mo-Fr 08:00-19:00",
+            "medicalSpecialty": "PrimaryCare",
+            "parentOrganization": { "@id": "https://www.healthcore.com/#organization" },
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Atlanta",
+              "addressRegion": "GA",
+              "addressCountry": "US"
+            }
+          }
+        ]
+      }
+    </script>
   </body>
 </html>

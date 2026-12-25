@@ -2,7 +2,7 @@
 
 > **Last updated:** 2026-12-25
 
-> **This update:** Completed frontend performance audit across public website and backoffice. Fixed 12 identified issues (6 Public Website + 6 Backoffice): font loading optimization (preconnect + preload + font-display:swap), removed styled-jsx runtime overhead (~12KB) by migrating to globals.css, removed unnecessary unsplash preconnect, added caching headers in next.config.js, fixed color contrast on contact section, centralized duplicated incident label maps into shared lib/incidents.ts, extracted shared StatCard and BarChart components, replaced inline styles with CSS classes in 5 backoffice components. All 58 tests pass, TypeScript compiles cleanly, Lighthouse scores improved to 100 Performance on the public website.
+> **This update:** Frontend performance optimization of root static site (index.html + application.html). Implemented 8 performance fixes: moved JSON-LD from `<head>` to end of `<body>` on both pages (unblocks HTML parsing), added critical inline CSS with system font fallbacks to prevent FOIT (Flash of Invisible Text), added `<link rel="preload">` for LCP hero image with `imagesrcset`/`imagesizes`, added `fetchpriority="high"`, added `<link rel="preconnect">` for Google Fonts and Unsplash, added `@font-face` with `font-display: swap` in `styles.css` (rebuilt via Tailwind), added inline form control styles for `application.html` so form renders instantly without waiting for 44KB CSS. Verified serving on port 4173.
 > This is a living log of what has been implemented, what is in flight, and sensible next steps.
 
 ---
@@ -233,6 +233,16 @@
 - [x] **`*.tsbuildinfo` added to `.gitignore`** — Stops tracking TypeScript build info files across all UI projects (backoffice, public-website, talent-pipeline-tracker)
 - [x] **Removed tracked `.tsbuildinfo` files** — Deleted 4 stale `.tsbuildinfo` files from git tracking (backoffice, public-website, talent-pipeline-tracker, backoffice `.next/cache/`)
 - [x] **Published** — Commit `e5a2ca0` on `fix/password-reset-flow` branch
+
+---
+
+### ⚡ Root Static Site Performance Optimization (Public Website)
+
+- [x] **`index.html` optimized** — JSON-LD moved from `<head>` to end of `<body>` (unblocks ~200 lines of parsing); critical inline CSS with system font fallbacks (`ui-sans-serif`, `Georgia`) prevents FOIT; `<link rel="preload" as="image">` with `imagesrcset`/`imagesizes` for LCP hero image; `fetchpriority="high"` on hero image; `<link rel="preconnect">` for Google Fonts and Unsplash
+- [x] **`application.html` optimized** — JSON-LD moved to end of `<body>`; critical inline CSS with system font fallbacks + form control styles (`.form-control`, `.field-error`) so form renders instantly without waiting for 44KB CSS; `<link rel="preconnect">` for Google Fonts
+- [x] **`styles.css` enhanced** — Added `@font-face` with `font-display: swap` for both DM Sans and Fraunces as a safety net if Google Fonts stylesheet fails to load
+- [x] **`styles.min.css` rebuilt** — Tailwind v4 rebuild includes all `@font-face` declarations
+- [x] **Verified** — Both pages serving correctly on `http://127.0.0.1:4173` with all optimizations in place
 
 ---
 

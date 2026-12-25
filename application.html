@@ -11,46 +11,22 @@
     <meta property="og:description" content="Send HealthCore a patient enquiry. Our front desk will follow up to confirm appointment details.">
     <meta property="og:url" content="https://la2ryx.github.io/ai-engineering-company-project-monorepo/application.html">
     <title data-en="Patient enquiry | HealthCore" data-es="Consulta de paciente | HealthCore">Patient enquiry | HealthCore</title>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.min.css">
+
+    <!-- Critical inline CSS to prevent FOIT and provide instant form styles -->
     <style>
+      body { font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; }
+      h1, h2, h3 { font-family: Georgia, 'Times New Roman', serif; }
       .form-control { width: 100%; min-height: 48px; border: 1px solid #cdd5cb; border-radius: .5rem; background: #fff; padding: .75rem .875rem; font-size: .875rem; outline: none; }
       .form-control:focus { border-color: #547b2e; box-shadow: 0 0 0 2px #d9e9bd; }
       .field-error { min-height: 1.25rem; margin-top: .375rem; color: #a33b32; font-size: .875rem; }
       .field-error[hidden] { display: none; }
     </style>
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "WebPage",
-        "@id": "https://la2ryx.github.io/ai-engineering-company-project-monorepo/application.html#webpage",
-        "url": "https://la2ryx.github.io/ai-engineering-company-project-monorepo/application.html",
-        "name": "Patient enquiry | HealthCore",
-        "description": "Send HealthCore a patient enquiry. Our front desk will follow up to confirm appointment details.",
-        "inLanguage": "en",
-        "isPartOf": { "@id": "https://la2ryx.github.io/ai-engineering-company-project-monorepo/#website" },
-        "about": { "@id": "https://www.healthcore.com/#organization" },
-        "breadcrumb": {
-          "@type": "BreadcrumbList",
-          "itemListElement": [
-            {
-              "@type": "ListItem",
-              "position": 1,
-              "name": "Home",
-              "item": "https://la2ryx.github.io/ai-engineering-company-project-monorepo/"
-            },
-            {
-              "@type": "ListItem",
-              "position": 2,
-              "name": "Patient enquiry",
-              "item": "https://la2ryx.github.io/ai-engineering-company-project-monorepo/application.html"
-            }
-          ]
-        }
-      }
-    </script>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.min.css">
   </head>
   <body class="min-h-screen bg-[#f5f7f2] text-[#182b25] antialiased font-['DM_Sans']">
     <a class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-white focus:px-4 focus:py-3" href="#main" data-en="Skip to content" data-es="Saltar al contenido">Skip to content</a>
@@ -228,6 +204,38 @@
       </section>
     </main>
     <footer class="mx-auto max-w-7xl border-t border-[#dbe1d7] px-5 py-6 text-xs text-[#64716b] sm:px-8 lg:px-12"><p data-en="© 2025 HealthCore. All rights reserved." data-es="© 2025 HealthCore. Todos los derechos reservados.">© 2025 HealthCore. All rights reserved.</p></footer>
+
+    <!-- JSON-LD moved to end of body to not block parsing -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "@id": "https://la2ryx.github.io/ai-engineering-company-project-monorepo/application.html#webpage",
+        "url": "https://la2ryx.github.io/ai-engineering-company-project-monorepo/application.html",
+        "name": "Patient enquiry | HealthCore",
+        "description": "Send HealthCore a patient enquiry. Our front desk will follow up to confirm appointment details.",
+        "inLanguage": "en",
+        "isPartOf": { "@id": "https://la2ryx.github.io/ai-engineering-company-project-monorepo/#website" },
+        "about": { "@id": "https://www.healthcore.com/#organization" },
+        "breadcrumb": {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": "https://la2ryx.github.io/ai-engineering-company-project-monorepo/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Patient enquiry",
+              "item": "https://la2ryx.github.io/ai-engineering-company-project-monorepo/application.html"
+            }
+          ]
+        }
+      }
+    </script>
     <script src="js/enquiry.js" defer></script>
   </body>
 </html>
